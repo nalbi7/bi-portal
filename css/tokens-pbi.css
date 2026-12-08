@@ -1,0 +1,27 @@
+:root{
+  color-scheme:dark;
+  --bg:#141519;             --surface:#1C1E23;        --sheet:#25282F;          --sheet-2:#2E3139;        --text:#F3F1EC;
+  --muted:#A3A09A;          --line:rgba(243,241,236,.12);
+  --line-2:rgba(243,241,236,.22);
+  --accent:#F2B33D;         --accent-hover:#F6C463;
+  --on-accent:#1A1408;
+  --pending-bg:#3A2E12; --pending-fg:#F6D58E;
+  --flag-bg:#F3F1EC; --flag-fg:#141519;
+
+  --font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+
+  --text-hero:clamp(38px,4.9vw,68px);
+  --text-h2:clamp(28px,3vw,44px);
+  --text-lead:clamp(16.5px,1.4vw,18.5px);
+  --text-q:17px;
+  --text-small:14px;
+  --text-tag:13px;
+
+  --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px; --sp-9:88px; --sp-10:128px;
+  --max:1200px; --gutter:24px; --nav-h:64px; --tap:44px;
+  --r-btn:10px; --r-sheet:10px; --r-wall:20px;
+  --shadow-sheet:0 0 0 1px var(--line), 0 30px 80px -30px rgba(0,0,0,.7);
+  --shadow-knob:0 6px 20px -6px rgba(0,0,0,.6); --shadow-float:0 0 0 1px var(--line-2), 0 30px 60px -20px rgba(0,0,0,.8); --shadow-dialog:0 0 0 1px var(--line-2), 0 40px 120px -30px rgba(0,0,0,.9);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+}
+@media (max-width:640px){ :root{ --gutter:16px; --sp-10:88px } }

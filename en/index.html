@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>BI Portal</title>
+<link rel="alternate" hreflang="ko" href="../">
+<link rel="alternate" hreflang="en" href="../en/">
+<link rel="alternate" hreflang="ja" href="../ja/">
+<link rel="alternate" hreflang="zh-Hans" href="../zh-hans/">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/tokens-pbi.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html, body{overflow-x:clip}
+html{scroll-padding-top:calc(var(--nav-h) + 16px); -webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font); font-size:16px; line-height:1.65;
+  word-break:keep-all; overflow-wrap:break-word; -webkit-font-smoothing:antialiased}
+h1,h2{margin:0; text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:4px}
+.wrap{max-width:var(--max); margin:0 auto; padding-inline:max(var(--gutter), env(safe-area-inset-left,0px)) max(var(--gutter), env(safe-area-inset-right,0px))}
+.skip{position:absolute; left:16px; top:-60px; z-index:100; padding:10px 16px; border-radius:var(--r-btn); background:var(--text); color:var(--bg); font-weight:600; text-decoration:none}
+.skip:focus{top:12px}
+.pending{display:inline-block; padding:1px 8px; border-radius:6px; background:var(--pending-bg); color:var(--pending-fg); font-size:12.5px; font-weight:600}
+.btn{display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border-radius:var(--r-btn);
+  font:inherit; font-size:15px; font-weight:650; text-decoration:none; border:0; cursor:pointer; white-space:nowrap;
+  transition:background-color .15s var(--ease-out), color .15s var(--ease-out), transform .16s var(--ease-out)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent); color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-quiet{background:transparent; color:var(--text); box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn-quiet:hover{background:var(--line)}
+.btn-sm{min-height:var(--tap); padding:0 16px; font-size:14px}
+.top{position:sticky; top:0; z-index:20; background:color-mix(in oklab, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); box-shadow:0 1px 0 var(--line)}
+.top__in{display:flex; align-items:center; gap:var(--sp-6); min-height:var(--nav-h)}
+.wm{display:inline-flex; align-items:center; gap:10px; min-height:var(--tap); font-size:19px; font-weight:750; letter-spacing:-.02em; text-decoration:none; white-space:nowrap}
+.wm__icon{display:block; width:28px; height:28px; flex:none}
+.top nav{margin-left:auto}
+.top nav ul{display:flex; gap:var(--sp-2); list-style:none; margin:0; padding:0}
+.top nav a{display:inline-flex; align-items:center; min-height:var(--tap); padding:0 12px; color:var(--muted); text-decoration:none; font-size:15px}
+.top nav a:hover{color:var(--text)}
+@media (max-width:640px){ .top nav{display:none} .top .lang{margin-left:auto} .top__in{gap:var(--sp-3)} }
+.lang{position:relative}
+.lang > summary{display:inline-flex; align-items:center; gap:6px; min-height:var(--tap); padding:0 10px; border-radius:var(--r-btn); color:var(--muted); font-size:14px;
+  cursor:pointer; list-style:none; white-space:nowrap; transition:background-color .15s var(--ease-out), color .15s var(--ease-out)}
+.lang > summary::-webkit-details-marker{display:none}
+.lang > summary:hover, .lang[open] > summary{color:var(--text); background:var(--line)}
+.lang__cur{color:var(--text); font-weight:650}
+.lang ul{position:absolute; right:0; top:calc(100% + 6px); z-index:30; min-width:168px; margin:0; padding:6px; list-style:none; border-radius:var(--r-btn);
+  background:var(--surface); box-shadow:var(--shadow-dialog)}
+.lang ul a{display:flex; align-items:center; min-height:var(--tap); padding:0 12px; border-radius:6px; color:var(--muted); text-decoration:none; font-size:15px}
+.lang ul a:hover{background:var(--line); color:var(--text)}
+.lang ul a[aria-current]{color:var(--accent); font-weight:650}
+@media (max-width:640px){ .lang__word{display:none} }
+:lang(ja), :lang(zh-Hans){word-break:normal; line-break:strict}
+:root:lang(ja){--font:"Pretendard","Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif}
+:root:lang(zh-Hans){--font:"Pretendard","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+.pbi-hero{
+  --side:max(var(--gutter), env(safe-area-inset-left,0px));
+  --col:calc((min(var(--max), 100%) - 2 * var(--side)) / 12);
+  display:grid; align-items:center; column-gap:var(--sp-8);
+  grid-template-columns:[full-start] minmax(var(--side),1fr) [text-start] minmax(0, calc(var(--col) * 5)) [text-end stage-start] minmax(0, calc(var(--col) * 7 - var(--sp-8))) minmax(var(--side),1fr) [full-end];
+  min-height:calc(100svh - var(--nav-h)); padding-block:var(--sp-8);
+  overflow-x:clip}
+.pbi-hero > *{min-width:0}
+.pbi-hero__text{grid-column:text-start / text-end}
+.pbi-hero__stage{grid-column:stage-start / full-end; margin:0}
+.pbi-hero__h{font-size:var(--text-hero); line-height:1.12; letter-spacing:-.045em; font-weight:750; overflow-wrap:break-word; min-width:0}
+.pbi-hero__lead{margin:var(--sp-5) 0 0; font-size:var(--text-lead); line-height:1.7; color:var(--muted); max-width:27em}
+.pbi-hero__acts{display:flex; flex-wrap:wrap; gap:var(--sp-3); margin-top:var(--sp-7)}
+.pbi-sheet{max-width:none; border-radius:var(--r-sheet); background:var(--sheet); box-shadow:var(--shadow-sheet)}
+.pbi-sheet[data-src]{background-color:var(--sheet); background-size:cover; background-position:left top; background-repeat:no-repeat}
+.pbi-hero .pbi-sheet{width:max(calc(100% + var(--sp-9)), 640px); aspect-ratio:1280 / 842; border-radius:var(--r-sheet) 0 0 var(--r-sheet)}
+.pbi-hero__stage figcaption{margin-top:var(--sp-4); padding-right:var(--side); font-size:var(--text-tag); color:var(--muted)}
+.pbi-hero__stage figcaption b{color:var(--text); font-weight:650}
+@media (prefers-reduced-motion:no-preference){
+  .pbi-hero .pbi-sheet{animation:pbi-in .9s var(--ease-out) .12s both}
+  @keyframes pbi-in{from{opacity:0; transform:translateX(40px)}}
+}
+.pbi-ex{padding-block:var(--sp-10)}
+.pbi-ex__head{display:grid; gap:var(--sp-4); margin-bottom:var(--sp-7)}
+.pbi-ex__h{font-size:var(--text-h2); line-height:1.2; letter-spacing:-.035em; font-weight:750}
+.pbi-ex__lead{margin:0; font-size:var(--text-lead); color:var(--muted); max-width:30em}
+.pbi-tabs{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--sp-3); margin:0 0 var(--sp-5); padding:0}
+.pbi-tab{display:grid; align-content:start; gap:6px; min-height:var(--tap); padding:var(--sp-4) var(--sp-2) var(--sp-3) 0;
+  border:0; border-top:2px solid var(--line); background:none; font:inherit; text-align:left; color:var(--muted); cursor:pointer;
+  transition:color .15s var(--ease-out), border-color .15s var(--ease-out)}
+.pbi-tab__who{font-size:var(--text-tag); font-weight:600}
+.pbi-tab__q{font-size:var(--text-q); line-height:1.45; font-weight:650; letter-spacing:-.02em; color:var(--text); opacity:.55; transition:opacity .15s var(--ease-out)}
+.pbi-tab:hover .pbi-tab__q{opacity:.8}
+.pbi-tab[aria-selected="true"]{border-top-color:var(--accent)}
+.pbi-tab[aria-selected="true"] .pbi-tab__who{color:var(--accent)}
+.pbi-tab[aria-selected="true"] .pbi-tab__q{opacity:1}
+.pbi-tab:focus-visible{outline-offset:4px}
+.pbi-wall{aspect-ratio:16 / 10; max-width:100%; max-height:calc(100svh - var(--nav-h) - 160px); width:100%; overflow:clip; border-radius:var(--r-wall);
+  background:var(--surface); padding:clamp(16px, 4%, 56px) clamp(16px, 5%, 72px) 0; display:flex; justify-content:center}
+.pbi-wall .pbi-sheet{height:auto; width:100%; max-width:100%; border-radius:var(--r-sheet) var(--r-sheet) 0 0; align-self:flex-start}
+.pbi-wall .pbi-sheet[data-tall]{-webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent)}
+@media (prefers-reduced-motion:no-preference){
+  .pbi-panel:not([hidden]) .pbi-sheet{animation:pbi-up .5s var(--ease-out) both}
+  @keyframes pbi-up{from{opacity:0; transform:translateY(16px)}}
+}
+.pbi-meta{display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:var(--sp-5) var(--sp-7); margin-top:var(--sp-5)}
+.pbi-meta dl{display:grid; grid-template-columns:repeat(4, auto); gap:var(--sp-2) var(--sp-7); margin:0}
+.pbi-meta dl > div{min-width:0}
+.pbi-meta dt{font-size:var(--text-tag); color:var(--muted)}
+.pbi-meta dd{margin:2px 0 0; font-size:var(--text-small); font-weight:600}
+.pbi-cu{background:var(--surface); padding-block:var(--sp-10)}
+.pbi-cu__head{display:grid; gap:var(--sp-4); margin-bottom:var(--sp-8)}
+.pbi-cu__grid{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:var(--sp-8); align-items:start}
+.pbi-cu__pin{position:sticky; top:calc(var(--nav-h) + var(--sp-6)); margin:0}
+.pbi-cu__pin .pbi-sheet{width:100%; aspect-ratio:1280 / 1090; max-height:calc(100svh - var(--nav-h) - 140px); margin-inline:auto}
+.pbi-cu__pin figcaption{margin-top:var(--sp-4); font-size:var(--text-tag); color:var(--muted)}
+.pbi-cu__pin figcaption b{color:var(--text); font-weight:650}
+.pbi-cu__list{list-style:none; margin:0; padding:0; display:grid}
+.pbi-shot{display:grid; align-content:center; gap:var(--sp-4); min-height:min(78svh, 720px); padding-block:var(--sp-6)}
+.pbi-shot .pbi-sheet{width:100%; aspect-ratio:4 / 3; background-color:var(--sheet)}
+.pbi-shot h3{margin:var(--sp-2) 0 0; font-size:clamp(20px,1.8vw,24px); line-height:1.3; letter-spacing:-.025em; font-weight:700; text-wrap:balance}
+.pbi-shot p{margin:0; color:var(--muted); max-width:40ch}
+.pbi-cu.is-live .pbi-shot .pbi-sheet{opacity:.38; transition:opacity .4s var(--ease-out)}
+.pbi-cu.is-live .pbi-shot h3{color:var(--muted); transition:color .4s var(--ease-out)}
+.pbi-cu.is-live .pbi-shot.is-on .pbi-sheet{opacity:1}
+.pbi-cu.is-live .pbi-shot.is-on h3{color:var(--text)}
+@media (prefers-reduced-motion:reduce){ .pbi-cu.is-live .pbi-shot .pbi-sheet, .pbi-cu.is-live .pbi-shot h3{transition:none} }
+.pbi-ba{padding-block:var(--sp-10)}
+.pbi-ba__head{display:grid; gap:var(--sp-4); margin-bottom:var(--sp-7)}
+.pbi-cmp{--pos:50%; position:relative; aspect-ratio:16 / 9; max-width:100%; border-radius:var(--r-sheet); overflow:clip; box-shadow:var(--shadow-sheet); background:var(--sheet)}
+.pbi-cmp__layer{position:absolute; inset:0; margin:0}
+.pbi-cmp__layer .pbi-sheet{width:100%; height:100%; border-radius:0; box-shadow:none}
+.pbi-cmp__layer--before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.pbi-cmp__layer--before .pbi-sheet{background-color:var(--sheet-2)}
+.pbi-cmp__tag{position:absolute; bottom:var(--sp-4); padding:4px 10px; border-radius:6px; background:color-mix(in oklab, var(--bg) 80%, transparent); color:var(--text); font-size:var(--text-tag); font-weight:600}
+.pbi-cmp__layer--before .pbi-cmp__tag{left:var(--sp-4)}
+.pbi-cmp__layer--after .pbi-cmp__tag{right:var(--sp-4)}
+.pbi-cmp__line{position:absolute; top:0; bottom:0; left:var(--pos); width:2px; margin-left:-1px; background:var(--accent); pointer-events:none}
+.pbi-cmp__knob{position:absolute; top:50%; left:var(--pos); width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%;
+  background:var(--accent); color:var(--on-accent); display:grid; place-items:center; pointer-events:none; box-shadow:var(--shadow-knob)}
+.pbi-cmp__range{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize}
+.pbi-cmp:has(.pbi-cmp__range:focus-visible) .pbi-cmp__knob{outline:2px solid var(--text); outline-offset:3px}
+.pbi-why{list-style:none; margin:var(--sp-7) 0 0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--sp-6)}
+.pbi-why li{display:grid; gap:var(--sp-2); padding-top:var(--sp-4); border-top:1px solid var(--line)}
+.pbi-why h3{margin:0; font-size:clamp(18px,1.6vw,21px); line-height:1.35; letter-spacing:-.02em; font-weight:700}
+.pbi-why p{margin:0; color:var(--muted); font-size:15px}
+.pbi-mob{background:var(--surface); padding-block:var(--sp-10)}
+.pbi-mob__grid{display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:var(--sp-8); align-items:center}
+.pbi-mob__text{display:grid; gap:var(--sp-5); align-content:center}
+.pbi-facts{list-style:none; margin:var(--sp-3) 0 0; padding:0; display:grid; gap:var(--sp-4)}
+.pbi-facts li{display:grid; gap:4px; padding-top:var(--sp-4); border-top:1px solid var(--line)}
+.pbi-facts b{font-size:var(--text-q); font-weight:700; letter-spacing:-.015em}
+.pbi-facts span{color:var(--muted); font-size:15px}
+.pbi-mob__stage{position:relative; margin:0; padding:0 0 var(--sp-8) 12%}
+.pbi-mob__stage .pbi-teams{width:min(100%, 636px); aspect-ratio:636 / 376}
+.pbi-mob__stage .pbi-phone{position:absolute; left:0; bottom:0; width:min(182px, 26%); aspect-ratio:9 / 19.5; border-radius:calc(var(--r-sheet) * 2);
+  background-color:var(--sheet-2); box-shadow:var(--shadow-float)}
+.pbi-mob__stage figcaption{margin-top:var(--sp-4); padding-left:calc(15% + var(--sp-4)); font-size:var(--text-tag); color:var(--muted)}
+.pbi-mob__stage figcaption b{color:var(--text); font-weight:650}
+@media (max-width:960px){
+  .pbi-mob__grid{grid-template-columns:1fr; gap:var(--sp-7)}
+}
+@media (max-width:640px){
+  .pbi-mob__stage{padding-left:18%}
+  .pbi-mob__stage .pbi-phone{width:36%}
+  .pbi-mob__stage figcaption{padding-left:calc(22% + var(--sp-3)); margin-top:var(--sp-5)}
+}
+.pbi-base{padding-block:var(--sp-10)}
+.pbi-base__head{display:grid; gap:var(--sp-4); max-width:38rem}
+.pbi-rows{margin:var(--sp-8) 0 0; border-bottom:1px solid var(--line)}
+.pbi-rows > div{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:var(--sp-8); align-items:baseline;
+  padding-block:var(--sp-6); border-top:1px solid var(--line)}
+.pbi-rows dt{font-size:clamp(22px,2.3vw,30px); line-height:1.25; letter-spacing:-.03em; font-weight:700; min-width:0}
+.pbi-rows dd{margin:0; color:var(--muted); font-size:var(--text-q); line-height:1.7; max-width:46ch}
+.pbi-base__act{margin-top:var(--sp-7)}
+@media (max-width:640px){
+  .pbi-rows > div{grid-template-columns:1fr; gap:var(--sp-2); padding-block:var(--sp-5)}
+  .pbi-base__act .btn{width:100%}
+}
+.pbi-close{padding-block:var(--sp-9) var(--sp-10)}
+.pbi-close__band{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:var(--sp-8);
+  background:var(--surface); border-radius:var(--r-wall); box-shadow:0 0 0 1px var(--line); overflow:clip;
+  padding:var(--sp-8) 0 0 var(--sp-8)}
+.pbi-close__text{display:grid; gap:var(--sp-5); align-content:center; padding-bottom:var(--sp-8); min-width:0}
+.pbi-close__acts{display:flex; flex-wrap:wrap; gap:var(--sp-3); margin-top:var(--sp-2)}
+.pbi-close__note{margin:0; font-size:var(--text-tag); color:var(--muted)}
+.pbi-close__note b{color:var(--text); font-weight:650}
+.pbi-close__stage{margin:0; align-self:end; min-width:0}
+.pbi-close__stage .pbi-sheet{width:calc(100% + var(--sp-7)); aspect-ratio:4 / 3; border-radius:var(--r-sheet) 0 0 0}
+.vh{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+@media (max-width:960px){
+  .pbi-close__band{grid-template-columns:1fr; row-gap:var(--sp-7); padding:var(--sp-7) 0 0 var(--sp-6)}
+  .pbi-close__text{padding:0 var(--sp-6) 0 0}
+  .pbi-close__stage{padding-left:var(--sp-6)}
+}
+@media (max-width:640px){
+  .pbi-close__band{padding:var(--sp-6) 0 0 var(--sp-5)}
+  .pbi-close__text{padding-right:var(--sp-5)}
+  .pbi-close__acts .btn{flex:1 1 100%}
+  .pbi-close__stage{padding-left:var(--sp-4)}
+}
+.pbi-foot{border-top:1px solid var(--line); padding-block:var(--sp-8) var(--sp-7); font-size:var(--text-small); color:var(--muted)}
+.pbi-foot__top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-4) var(--sp-6)}
+.pbi-foot__top ul{display:flex; flex-wrap:wrap; gap:var(--sp-2); list-style:none; margin:0; padding:0}
+.pbi-foot a{display:inline-flex; align-items:center; justify-content:center; min-height:var(--tap); min-width:var(--tap); color:var(--muted); text-decoration:none}
+.pbi-foot__top ul a{padding:0 12px}
+.pbi-foot .wm{color:var(--text)}
+.pbi-foot a:hover{color:var(--text)}
+.pbi-biz{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--sp-4) var(--sp-6); margin:var(--sp-7) 0 0; padding-top:var(--sp-6); border-top:1px solid var(--line)}
+.pbi-biz div{display:grid; align-content:start; gap:2px; min-width:0}
+.pbi-biz dt{font-size:var(--text-tag)}
+.pbi-biz dd{margin:0; color:var(--text)}
+.pbi-biz dd a{min-height:24px; min-width:0; justify-content:flex-start; color:inherit; text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:3px}
+.pbi-foot__base{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-3) var(--sp-6); margin-top:var(--sp-7); font-size:var(--text-tag)}
+.pbi-foot__base p{margin:0}
+.pbi-foot__base ul{display:flex; flex-wrap:wrap; gap:var(--sp-5); list-style:none; margin:0; padding:0}
+.pbi-foot__base .pbi-foot__langs ul{gap:0 var(--sp-4)}
+.pbi-foot__langs a[aria-current]{color:var(--text); font-weight:650}
+@media (max-width:960px){ .pbi-biz{grid-template-columns:repeat(2, minmax(0,1fr))} }
+@media (max-width:640px){
+  .pbi-foot__top ul a{padding:0 12px 0 0}
+  .pbi-foot__base{flex-direction:column; align-items:flex-start}
+}
+.pbi-live{width:min(1200px, calc(100% - 2 * var(--sp-5))); max-width:none; max-height:calc(100% - 2 * var(--sp-5)); padding:0; border:0;
+  border-radius:var(--r-wall); background:var(--surface); color:var(--text); overflow:clip; overscroll-behavior:contain;
+  box-shadow:var(--shadow-dialog)}
+.pbi-live[open]{display:grid; grid-template-rows:auto minmax(0,1fr)}
+.pbi-live::backdrop{background:color-mix(in oklab, var(--bg) 82%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+.pbi-live__bar{display:flex; align-items:center; gap:var(--sp-4); padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6); border-bottom:1px solid var(--line)}
+.pbi-live__title{flex:1; min-width:0}
+.pbi-live__title h2{font-size:clamp(17px,1.5vw,20px); line-height:1.35; letter-spacing:-.02em; font-weight:700}
+.pbi-live__title p{margin:0; font-size:var(--text-tag); color:var(--muted)}
+.pbi-live__bar{position:relative; z-index:2}
+.pbi-live__pick{display:inline-flex; align-items:center; gap:6px; min-height:var(--tap); margin-left:-10px; padding:0 10px; border:0; border-radius:var(--r-btn);
+  background:transparent; color:inherit; font:inherit; letter-spacing:inherit; text-align:left; cursor:pointer; transition:background-color .15s var(--ease-out)}
+.pbi-live__pick:hover, .pbi-live__pick[aria-expanded="true"]{background:var(--line)}
+.pbi-live__pick svg{flex:none; color:var(--muted); transition:transform .18s var(--ease-out)}
+.pbi-live__pick[aria-expanded="true"] svg{transform:rotate(90deg); color:var(--accent)}
+.pbi-live__list{position:absolute; top:calc(100% - var(--sp-2)); left:var(--sp-4); z-index:3; min-width:min(320px, calc(100% - 2 * var(--sp-4))); margin:0; padding:6px; list-style:none;
+  border-radius:var(--r-btn); background:var(--surface); box-shadow:var(--shadow-dialog)}
+.pbi-live__list button{display:grid; gap:2px; width:100%; min-height:var(--tap); padding:8px 12px; border:0; border-radius:6px; background:transparent; color:var(--text);
+  font:inherit; text-align:left; cursor:pointer}
+.pbi-live__list button:hover{background:var(--line)}
+.pbi-live__list b{font-size:15px; font-weight:650}
+.pbi-live__list span{font-size:var(--text-tag); color:var(--muted)}
+.pbi-live__list button[aria-current="true"] b{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){ .pbi-live__pick svg{transition:none} }
+.pbi-live__acts{display:flex; align-items:center; gap:var(--sp-2)}
+.pbi-live__x{display:grid; place-items:center; width:var(--tap); height:var(--tap); border:0; border-radius:var(--r-btn); background:transparent; color:var(--text); cursor:pointer;
+  transition:background-color .15s var(--ease-out)}
+.pbi-live__x:hover{background:var(--line)}
+.pbi-live__frame{position:relative; width:100%; aspect-ratio:16 / 9; max-height:calc(100svh - 2 * var(--sp-5) - 72px); background:var(--sheet)}
+.pbi-live__frame iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.pbi-live__msg{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:var(--sp-3); margin:0; padding:var(--sp-6);
+  text-align:center; color:var(--muted); font-size:15px}
+.pbi-live__msg span:last-child{max-width:40ch}
+@media (prefers-reduced-motion:no-preference){
+  .pbi-live[open]{animation:pbi-pop .22s var(--ease-out)}
+  .pbi-live[open]::backdrop{animation:pbi-fade .2s var(--ease-out)}
+  @keyframes pbi-pop{from{opacity:0; transform:translateY(8px) scale(.985)}}
+  @keyframes pbi-fade{from{opacity:0}}
+}
+@media (max-width:640px){
+  .pbi-live{width:100%; height:100%; max-height:none; margin:0; inset:0; border-radius:0}
+  .pbi-live__bar{padding:calc(var(--sp-2) + env(safe-area-inset-top,0px)) var(--sp-2) var(--sp-2) var(--sp-5)}
+  .pbi-live__acts .btn{display:none}
+  .pbi-live__frame{aspect-ratio:auto; max-height:none; height:100%}
+}
+.pbi-ev{width:min(440px, calc(100% - 2 * var(--sp-4))); max-height:calc(100% - 2 * var(--sp-4)); padding:0; border:0; overflow:auto; overscroll-behavior:contain;
+  border-radius:var(--r-wall); background:var(--surface); color:var(--text); box-shadow:var(--shadow-dialog)}
+.pbi-ev::backdrop{background:color-mix(in oklab, var(--bg) 78%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+.pbi-ev__body{display:grid; gap:var(--sp-4); padding:var(--sp-6) var(--sp-6) var(--sp-5)}
+.pbi-ev h2{font-size:clamp(21px, 5.4vw, 25px); line-height:1.36; letter-spacing:-.025em; font-weight:750; overflow-wrap:break-word; min-width:0}
+.pbi-ev p{margin:0; font-size:15px; line-height:1.7; color:var(--muted)}
+.pbi-ev__mail{display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-radius:var(--r-btn);
+  background:var(--bg); box-shadow:inset 0 0 0 1px var(--line)}
+.pbi-ev__mail > div{display:grid; gap:2px; flex:1; min-width:0}
+.pbi-ev__mail span:first-child{font-size:var(--text-tag); color:var(--muted)}
+.pbi-ev__mail strong{font-size:16px; font-weight:650; overflow-wrap:anywhere; user-select:all}
+.pbi-ev p.pbi-ev__note{font-size:var(--text-small); line-height:1.6}
+.pbi-ev__foot{display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line)}
+.pbi-ev__foot button{min-height:52px; border:0; background:none; font:inherit; font-size:15px; color:var(--muted); cursor:pointer;
+  transition:background-color .15s var(--ease-out), color .15s var(--ease-out)}
+.pbi-ev__foot button + button{border-left:1px solid var(--line); color:var(--text); font-weight:650}
+.pbi-ev__foot button:hover{background:var(--line); color:var(--text)}
+.pbi-ev__foot button:focus-visible{outline-offset:-3px; border-radius:0}
+@media (max-width:480px){ .pbi-ev__body{padding:var(--sp-5) var(--sp-5) var(--sp-4)} .pbi-ev h2{font-size:20px} }
+@media (prefers-reduced-motion:no-preference){
+  .pbi-ev[open]{animation:pbi-pop .22s var(--ease-out)}
+  .pbi-ev[open]::backdrop{animation:pbi-fade .2s var(--ease-out)}
+}
+@media (max-width:960px){
+  .pbi-why{grid-template-columns:1fr; gap:var(--sp-5)}
+}
+@media (max-width:960px){
+  .pbi-cu__grid{grid-template-columns:1fr; gap:var(--sp-6)}
+  .pbi-cu__pin{position:static}
+  .pbi-cu__pin .pbi-sheet{max-height:none}
+  .pbi-shot{min-height:0; padding-block:var(--sp-5)}
+  .pbi-cu.is-live .pbi-shot .pbi-sheet{opacity:1}
+  .pbi-cu.is-live .pbi-shot h3{color:var(--text)}
+}
+@media (max-width:960px){
+  .pbi-hero{grid-template-columns:[full-start] var(--side) [text-start stage-start] minmax(0,1fr) [text-end] var(--side) [full-end];
+    column-gap:0; row-gap:var(--sp-7); min-height:0; padding-block:var(--sp-7) var(--sp-8)}
+  .pbi-hero__stage{grid-column:stage-start / full-end}
+  .pbi-hero .pbi-sheet{width:max(calc(100% + var(--sp-8)), 560px)}
+  .pbi-hero__lead{max-width:40ch}
+  .pbi-tabs{grid-template-columns:repeat(4, minmax(220px, 1fr)); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
+    margin-inline:calc(-1 * var(--gutter)); padding-inline:var(--gutter); scroll-padding-inline:var(--gutter)}
+  .pbi-tab{scroll-snap-align:start}
+  .pbi-meta dl{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .pbi-wall{max-height:none}
+}
+@media (max-width:640px){
+  .pbi-hero__h .br-wide{display:none}
+  .pbi-hero__acts .btn{flex:1 1 100%}
+  .pbi-wall{aspect-ratio:4 / 3}
+  .pbi-meta .btn{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="wm" href="#main" aria-label="BI Portal — home"><span>BI Portal</span></a>
+    <nav aria-label="On this page"><ul><li><a href="#exhibit">Reports</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+    <details class="lang"><summary aria-label="Language — English"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.2 4.8 3.2 7.5s-1 5.2-3.2 7.5M10 2.5C7.8 4.8 6.8 7.3 6.8 10s1 5.2 3.2 7.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="lang__word" lang="en">Language</span><span class="lang__cur">EN</span></summary><ul><li><a href="../" hreflang="ko" lang="ko">한국어</a></li><li><a href="../en/" aria-current="true" hreflang="en" lang="en">English</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li></ul></details>
+    <a class="btn btn-primary btn-sm" href="https://app.powerbi.com/view?r=eyJrIjoiZDVjNmMyOTMtODFkYS00N2ViLWE4NzYtNmE4YzU4OTNiNGIwIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener" data-live="r-prod">Open a report</a>
+  </div>
+</header>
+<main id="main">
+
+<section class="pbi-hero" aria-labelledby="pbi-h">
+  <div class="pbi-hero__text">
+    <h1 class="pbi-hero__h" id="pbi-h">Judge a report<br class="br-wide"> by clicking<br class="br-wide"> through it</h1>
+    <p class="pbi-hero__lead">These are Power BI reports we built.<br>Only numbers and names are changed.</p>
+    <div class="pbi-hero__acts">
+      <a class="btn btn-primary" href="https://app.powerbi.com/view?r=eyJrIjoiZDVjNmMyOTMtODFkYS00N2ViLWE4NzYtNmE4YzU4OTNiNGIwIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener" data-live="r-prod">Open a report</a>
+      <a class="btn btn-quiet" href="#contact">Contact us</a>
+    </div>
+  </div>
+  <figure class="pbi-hero__stage">
+    <div class="pbi-sheet" style="background-image:url(../img/hero.png)" role="img" data-src data-slot="hero" data-kind="product" data-alt="Production status Power BI report for a manufacturer: output cards, production trend by machine, item mix. Numbers are random values." aria-label="Production status Power BI report for a manufacturer: output cards, production trend by machine, item mix. Numbers are random values."></div>
+    <figcaption>Production status report for a <b>manufacturer</b>.<br>Numbers are changed; the report itself is in Korean.</figcaption>
+  </figure>
+</section>
+
+<section class="pbi-ex" id="exhibit" aria-labelledby="ex-h">
+  <div class="wrap">
+    <div class="pbi-ex__head">
+      <h2 class="pbi-ex__h" id="ex-h">Sample reports</h2>
+      <p class="pbi-ex__lead">Each report answers a business question.<br>Start with the one you care about.</p>
+    </div>
+    <div class="pbi-tabs" role="tablist" aria-label="Business questions">
+      <button class="pbi-tab" role="tab" type="button" id="tab-1" aria-controls="ex-1" aria-selected="true"><span class="pbi-tab__who">Manufacturing</span><span class="pbi-tab__q">Is today’s production on plan?</span></button>
+      <button class="pbi-tab" role="tab" type="button" id="tab-2" aria-controls="ex-2" aria-selected="false" tabindex="-1"><span class="pbi-tab__who">Manufacturing</span><span class="pbi-tab__q">Which machines and weekdays do defects cluster on?</span></button>
+      <button class="pbi-tab" role="tab" type="button" id="tab-3" aria-controls="ex-3" aria-selected="false" tabindex="-1"><span class="pbi-tab__who">Retail</span><span class="pbi-tab__q">Are stores missing add-on sales?</span></button>
+      <button class="pbi-tab" role="tab" type="button" id="tab-4" aria-controls="ex-4" aria-selected="false" tabindex="-1"><span class="pbi-tab__who">Healthcare</span><span class="pbi-tab__q">Where, and at which stage, do opportunities stall?</span></button>
+    </div>
+
+    <div class="pbi-panel" role="tabpanel" id="ex-1" aria-labelledby="tab-1" tabindex="0">
+      <div class="pbi-wall"><div class="pbi-sheet" style="background-image:url(../img/exhibit-rate.png); aspect-ratio:1280 / 855" role="img" data-src data-slot="exhibit-rate" data-kind="product" data-alt="Achievement rate report for a manufacturer: gauges and bars of achievement against plan by machine and item, plus a trend line. Numbers are random values." aria-label="Achievement rate report for a manufacturer: gauges and bars of achievement against plan by machine and item, plus a trend line. Numbers are random values."></div></div>
+      <div class="pbi-meta">
+        <dl><div><dt>Client</dt><dd>Manufacturer</dd></div><div><dt>Pages</dt><dd>1 main page, 1 tooltip page</dd></div><div><dt>Visuals</dt><dd>Gauges, bars, trend lines, custom cards</dd></div><div><dt>Data</dt><dd>Names and numbers changed; report in Korean</dd></div></dl>
+        <a class="btn btn-primary" href="https://app.powerbi.com/view?r=eyJrIjoiMmU3ZDE4MjItMTYzMi00YWI0LTg4YjUtYzBlNWFhYzgyMTUyIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener" data-live="r-rate">Open this report</a>
+      </div>
+    </div>
+    <div class="pbi-panel" role="tabpanel" id="ex-2" aria-labelledby="tab-2" tabindex="0" hidden>
+      <div class="pbi-wall"><div class="pbi-sheet" data-tall style="background-image:url(../img/exhibit-defect.png); aspect-ratio:1280 / 1090" role="img" data-src data-slot="exhibit-defect" data-kind="product" data-alt="Defect status report for a manufacturer: defects by machine, type and weekday, with a scatter chart and a donut. Numbers are random values." aria-label="Defect status report for a manufacturer: defects by machine, type and weekday, with a scatter chart and a donut. Numbers are random values."></div></div>
+      <div class="pbi-meta">
+        <dl><div><dt>Client</dt><dd>Manufacturer</dd></div><div><dt>Pages</dt><dd>1 main page, 3 drill-through pages</dd></div><div><dt>Visuals</dt><dd>Scatter chart, donut, combo chart, pivot table</dd></div><div><dt>Data</dt><dd>Names and numbers changed; report in Korean</dd></div></dl>
+        <a class="btn btn-primary" href="https://app.powerbi.com/view?r=eyJrIjoiYjgyZDA0NWEtYWFjYS00YTViLWEzYzgtZjJhMTdjYTJjMDNjIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener" data-live="r-defect">Open this report</a>
+      </div>
+    </div>
+    <div class="pbi-panel" role="tabpanel" id="ex-3" aria-labelledby="tab-3" tabindex="0" hidden>
+      <div class="pbi-wall"><div class="pbi-sheet" style="background-image:url(../img/exhibit-attach.png); aspect-ratio:16 / 9" role="img" data-src data-slot="exhibit-attach" data-kind="product" data-alt="Attach rate report for a retail brand: combo chart and pivot table of attach rate by store. Numbers are random values." aria-label="Attach rate report for a retail brand: combo chart and pivot table of attach rate by store. Numbers are random values."></div></div>
+      <div class="pbi-meta">
+        <dl><div><dt>Client</dt><dd>Retail brand</dd></div><div><dt>Pages</dt><dd>3 main pages, 1 detail page</dd></div><div><dt>Visuals</dt><dd>Combo chart, pivot table, bookmark switching</dd></div><div><dt>Data</dt><dd>Names and numbers changed; report in Korean</dd></div></dl>
+        <a class="btn btn-primary" href="https://app.powerbi.com/view?r=eyJrIjoiZTExZDRmN2EtOTZhZS00NDFjLThlOTgtYWY5NzA2YWVmNGI1IiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener" data-live="r-attach">Open this report</a>
+      </div>
+    </div>
+    <div class="pbi-panel" role="tabpanel" id="ex-4" aria-labelledby="tab-4" tabindex="0" hidden>
+      <div class="pbi-wall"><div class="pbi-sheet" style="background-image:url(../img/exhibit-opp.png); aspect-ratio:16 / 9" role="img" data-src data-slot="exhibit-opp" data-kind="product" data-alt="Sales opportunity report for a healthcare company: two regional maps, a combo chart by stage and an opportunity list. Numbers are random values." aria-label="Sales opportunity report for a healthcare company: two regional maps, a combo chart by stage and an opportunity list. Numbers are random values."></div></div>
+      <div class="pbi-meta">
+        <dl><div><dt>Client</dt><dd>Healthcare company</dd></div><div><dt>Pages</dt><dd>1 main page</dd></div><div><dt>Visuals</dt><dd>Maps, combo chart, opportunity list, slicers</dd></div><div><dt>Data</dt><dd>Names and numbers changed; report in Korean</dd></div></dl>
+        <a class="btn btn-primary" href="https://app.powerbi.com/view?r=eyJrIjoiZjY5NmYxYWUtOGE1Ni00NGNhLWFhZTAtYTgzOWE5NDRlOWUwIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener" data-live="r-opp">Open this report</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pbi-cu" id="closeup" aria-labelledby="cu-h">
+  <div class="wrap">
+    <div class="pbi-cu__head">
+      <h2 class="pbi-ex__h" id="cu-h">One page, taken apart</h2>
+      <p class="pbi-ex__lead">We split one defect status page from a manufacturer into four parts.</p>
+    </div>
+    <div class="pbi-cu__grid">
+      <figure class="pbi-cu__pin">
+        <div class="pbi-sheet" style="background-image:url(../img/exhibit-defect.png)" role="img" data-src data-slot="closeup-base" data-kind="product" data-alt="The full defect status page of a manufacturer. Numbers are random values." aria-label="The full defect status page of a manufacturer. Numbers are random values."></div>
+        <figcaption>Defect status report for a <b>manufacturer</b>.<br>Numbers are changed; the report itself is in Korean.</figcaption>
+      </figure>
+      <ol class="pbi-cu__list">
+        <li class="pbi-shot">
+          <div class="pbi-sheet" style="background-image:url(../img/closeup-1.png)" role="img" data-src data-slot="closeup-1" data-kind="product" data-alt="Close-up of the number cards along the top of the defect page. Numbers are random values." aria-label="Close-up of the number cards along the top of the defect page. Numbers are random values."></div>
+          <h3>Number cards in one row at the top</h3>
+          <p>Defect rates from the start of the year to yesterday sit in the first row of cards, each with its comparison to last year.</p>
+        </li>
+        <li class="pbi-shot">
+          <div class="pbi-sheet" style="background-image:url(../img/closeup-2.png)" role="img" data-src data-slot="closeup-2" data-kind="product" data-alt="Close-up of the scatter chart by machine. Numbers are random values." aria-label="Close-up of the scatter chart by machine. Numbers are random values."></div>
+          <h3>Each machine is one dot</h3>
+          <p>Output per hour and defect rate are the axes.<br>A lone dot is the machine to check first.</p>
+        </li>
+        <li class="pbi-shot">
+          <div class="pbi-sheet" style="background-image:url(../img/closeup-3.png)" role="img" data-src data-slot="closeup-3" data-kind="product" data-alt="Detail page opened by clicking a machine. Numbers are random values." aria-label="Detail page opened by clicking a machine. Numbers are random values."></div>
+          <h3>Click through to machine details</h3>
+          <p>Click a machine, a defect type or a weekday to open a detail page for it.</p>
+        </li>
+        <li class="pbi-shot">
+          <div class="pbi-sheet" style="background-image:url(../img/closeup-4.png)" role="img" data-src data-slot="closeup-4" data-kind="product" data-alt="Production history table by machine that appears when hovering over a bar. Numbers are random values." aria-label="Production history table by machine that appears when hovering over a bar. Numbers are random values."></div>
+          <h3>Hover to see a table</h3>
+          <p>Hover over a bar and that machine’s production history appears in a small window.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="pbi-ba" id="before-after" aria-labelledby="ba-h">
+  <div class="wrap">
+    <div class="pbi-ba__head">
+      <h2 class="pbi-ex__h" id="ba-h">Same data, redrawn</h2>
+      <p class="pbi-ex__lead">The sales report a retail brand was using, and the one we rebuilt.<br>Drag the handle left and right to compare.</p>
+    </div>
+    <div class="pbi-cmp">
+      <figure class="pbi-cmp__layer pbi-cmp__layer--after">
+        <div class="pbi-sheet" style="background-image:url(../img/after.png)" role="img" data-src data-slot="after" data-kind="product" data-alt="The sales analysis report we rebuilt for a retail brand. Numbers are random values." aria-label="The sales analysis report we rebuilt for a retail brand. Numbers are random values."></div>
+        <figcaption class="pbi-cmp__tag">Rebuilt report</figcaption>
+      </figure>
+      <figure class="pbi-cmp__layer pbi-cmp__layer--before">
+        <div class="pbi-sheet" style="background-image:url(../img/before.png)" role="img" data-src data-slot="before" data-kind="product" data-alt="The sales overview report the retail brand was using. Numbers are random values." aria-label="The sales overview report the retail brand was using. Numbers are random values."></div>
+        <figcaption class="pbi-cmp__tag">Previous report</figcaption>
+      </figure>
+      <span class="pbi-cmp__line" aria-hidden="true"></span>
+      <span class="pbi-cmp__knob" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5 2.5 10l5 5M12.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <input class="pbi-cmp__range" type="range" min="0" max="100" value="50" step="1" aria-label="Divider between the previous and the rebuilt report">
+    </div>
+    <ul class="pbi-why">
+      <li><h3>Unified in brand colors</h3><p>Backgrounds and bar colors that differed from page to page now follow the brand logo, and the logo and page navigation sit in one band at the top.</p></li>
+      <li><h3>Filters in one row at the top</h3><p>Filters that moved around and changed in number now sit in the same place on every page, with this-year, last-year and custom-period buttons.</p></li>
+      <li><h3>Last year, side by side</h3><p>Sales once read only from bar lengths are now tables by store and model, with the same period last year and the rate of change.<br>Trends across more years can be viewed together.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="pbi-mob" id="anywhere" aria-labelledby="mob-h">
+  <div class="wrap pbi-mob__grid">
+    <div class="pbi-mob__text">
+      <h2 class="pbi-ex__h" id="mob-h">Also opens on phones and in Teams</h2>
+      <p class="pbi-ex__lead">The same report works on a phone screen and inside a Teams tab.</p>
+      <ul class="pbi-facts">
+        <li><b>Portrait phone layout</b><span>For the Power BI app, a separate layout can be built for portrait phone screens.</span></li>
+        <li><b>Inside Teams and CRM</b><span>Place a report in a Teams tab or a CRM screen and view it without opening another window.</span></li>
+        <li><b>Different data for each person</b><span>Even in the same report, the data each person sees can be set by department and role.</span></li>
+      </ul>
+    </div>
+    <figure class="pbi-mob__stage">
+      <div class="pbi-sheet pbi-teams" style="background-image:url(../img/teams-2x.png); background-image:image-set(url(../img/teams-1x.png) 1x, url(../img/teams-2x.png) 2x)" role="img" data-src data-slot="teams" data-kind="product" data-alt="A manufacturer’s production status report in a tab at the top of a Teams chat. Numbers are random values." aria-label="A manufacturer’s production status report in a tab at the top of a Teams chat. Numbers are random values."></div>
+      <div class="pbi-sheet pbi-phone" style="background-image:url(../img/phone-2x.png); background-image:image-set(url(../img/phone-1x.png) 1x, url(../img/phone-2x.png) 2x)" role="img" data-src data-slot="phone" data-kind="product" data-alt="Production status rearranged vertically for a phone: number cards, yield donut, item category bars, weekly trend. Numbers are random values." aria-label="Production status rearranged vertically for a phone: number cards, yield donut, item category bars, weekly trend. Numbers are random values."></div>
+      <figcaption>Production status report for a <b>manufacturer</b>, laid out for a Teams tab and a phone.<br>Numbers are changed; the report itself is in Korean.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="pbi-base" id="data" aria-labelledby="base-h">
+  <div class="wrap">
+    <div class="pbi-base__head">
+      <h2 class="pbi-ex__h" id="base-h">The data beneath the report</h2>
+      <p class="pbi-ex__lead">For every report to show the same numbers and open fast, the data has to be organized before any report is drawn.</p>
+    </div>
+    <dl class="pbi-rows">
+      <div><dt>Data pipelines</dt><dd>We pull data from source systems on a set schedule and clean it up, connecting in-house data such as POS, SAP, SFA and groupware.</dd></div>
+      <div><dt>OneLake and lakehouses</dt><dd>Data from many systems lives in one shared store.<br>We also move existing data platforms to Fabric.</dd></div>
+      <div><dt>Semantic models</dt><dd>Metrics such as revenue and win rate are defined once and shared by every report.</dd></div>
+      <div><dt>Performance and operations</dt><dd>We fix slow DAX formulas so reports open quickly, and keep supporting report operations after the work is done.</dd></div>
+    </dl>
+    <p class="pbi-base__act"><a class="btn btn-quiet" href="#contact">Talk to us about Power BI and Fabric</a></p>
+  </div>
+</section>
+
+<section class="pbi-close" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="pbi-close__band">
+      <div class="pbi-close__text">
+        <h2 class="pbi-ex__h" id="close-h">Now click through it yourself</h2>
+        <p class="pbi-ex__lead">It opens right in your browser.<br>See it on your own data in a consultation.</p>
+        <div class="pbi-close__acts">
+          <a class="btn btn-primary" href="https://app.powerbi.com/view?r=eyJrIjoiZjY5NmYxYWUtOGE1Ni00NGNhLWFhZTAtYTgzOWE5NDRlOWUwIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener" data-live="r-opp">Open a report</a>
+          <a class="btn btn-quiet" href="tel:+82269251279">Call us</a>
+          <a class="btn btn-quiet" href="https://pf.kakao.com/_yyefT/chat" target="_blank" rel="noopener">Chat on KakaoTalk<span class="vh"> (opens in a new window)</span></a>
+        </div>
+        <p class="pbi-close__note">Beside this is a sales opportunity report for a <b>healthcare company</b>.<br>Numbers are changed; the report itself is in Korean.</p>
+        <p class="pbi-close__note">Consultations are handled by Qualisoft, the operating company.<br>Phone +82-2-6925-1279, email yushin@qualisoft.co.kr</p>
+      </div>
+      <figure class="pbi-close__stage">
+        <div class="pbi-sheet" style="background-image:url(../img/close.png)" role="img" data-src data-slot="close" data-kind="product" data-alt="One page of a healthcare company’s sales opportunity report. Numbers are random values." aria-label="One page of a healthcare company’s sales opportunity report. Numbers are random values."></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="pbi-foot">
+  <div class="wrap">
+    <div class="pbi-foot__top">
+      <a class="wm" href="#main" aria-label="BI Portal — home"><span>BI Portal</span></a>
+      <nav aria-label="Footer"><ul><li><a href="#exhibit">Reports</a></li><li><a href="#data">Data</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+    </div>
+    <dl class="pbi-biz" aria-label="Company information">
+      <div><dt>Operator</dt><dd>Qualisoft</dd></div>
+      <div><dt>CEO</dt><dd>Byun Yushin</dd></div>
+      <div><dt>Business registration no.</dt><dd>824-87-03495</dd></div>
+      <div><dt>Address</dt><dd>#906, House D Biz, 10 Seonyu-ro 3-gil, Yeongdeungpo-gu, Seoul, Korea</dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+82269251279">+82-2-6925-1279</a></dd></div>
+      <div><dt>Privacy contact email</dt><dd>yushin@qualisoft.co.kr</dd></div>
+    </dl>
+    <div class="pbi-foot__base">
+      <p>Microsoft, Power BI and Microsoft Fabric are trademarks of the Microsoft group of companies.</p>
+      <nav class="pbi-foot__langs" aria-label="Language"><ul><li><a href="../" hreflang="ko" lang="ko">한국어</a></li><li><a href="../en/" aria-current="true" hreflang="en" lang="en">English</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li></ul></nav>
+      <ul><li><a href="https://www.dynamics365.co.kr/en/privacy/" target="_blank" rel="noopener"><b>Privacy policy</b><span class="vh"> (opens in a new window)</span></a></li><li><a href="https://www.dynamics365.co.kr/en/terms/" target="_blank" rel="noopener">Terms of Service<span class="vh"> (opens in a new window)</span></a></li></ul>
+    </div>
+  </div>
+</footer>
+<dialog class="pbi-live" id="live" aria-labelledby="live-name">
+  <div class="pbi-live__bar">
+    <div class="pbi-live__title"><h2 id="live-h"><button class="pbi-live__pick" type="button" aria-expanded="false" aria-controls="live-list" data-live-pick><span id="live-name" data-live-name>Production status</span><span class="vh"> — choose another report</span><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2><ul class="pbi-live__list" id="live-list" aria-label="Choose a report" hidden></ul><p>Client: <span data-live-who>manufacturer</span>.<br>The report is in Korean.</p></div>
+    <div class="pbi-live__acts">
+      <a class="btn btn-quiet btn-sm" data-live-new href="#live" target="_blank" rel="noopener" hidden>Open in a new window<span class="vh"> (opens in a new window)</span></a>
+      <button class="pbi-live__x" type="button" data-live-close aria-label="Close the report window"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="pbi-live__frame" data-live-frame></div>
+</dialog>
+<dialog class="pbi-ev" id="event" aria-labelledby="event-h">
+  <div class="pbi-ev__body">
+    <h2 id="event-h">Send us your Excel file<br> and we’ll build a Power&nbsp;BI demo</h2>
+    <p>Email us the Excel file you use today.<br>We’ll build a Power BI report from that data and show it to you.</p>
+    <div class="pbi-ev__mail">
+      <div><span>Send to</span><strong id="event-mail">yushin@qualisoft.co.kr</strong></div>
+      <button class="btn btn-quiet btn-sm" type="button" data-ev="copy" aria-describedby="event-mail" hidden>Copy address</button>
+    </div>
+    <p class="pbi-ev__note">Put your company name in the subject line.<br>Please remove any columns with personal data such as names or contact details.</p>
+    <p class="pbi-ev__note">It’s free, and we’ll show you the result within a week.<br>We delete the files we receive after one month.</p>
+  </div>
+  <div class="pbi-ev__foot">
+    <button type="button" data-ev="day">Don’t show for a day</button>
+    <button type="button" data-ev="close" autofocus>Close</button>
+  </div>
+</dialog>
+<script>
+(function(){ var list=document.querySelector('.pbi-tabs'); if(!list) return;
+  var tabs=[].slice.call(list.querySelectorAll('[role=tab]'));
+  function pick(t, focus){ tabs.forEach(function(x){ var on=x===t; x.setAttribute('aria-selected',String(on)); x.tabIndex=on?0:-1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden=!on; });
+    if(focus) t.focus(); }
+  tabs.forEach(function(t,i){ t.addEventListener('click',function(){ pick(t,false); });
+    t.addEventListener('keydown',function(e){ var n=null;
+      if(e.key==='ArrowRight') n=tabs[(i+1)%tabs.length]; else if(e.key==='ArrowLeft') n=tabs[(i-1+tabs.length)%tabs.length];
+      else if(e.key==='Home') n=tabs[0]; else if(e.key==='End') n=tabs[tabs.length-1];
+      if(n){ e.preventDefault(); pick(n,true); } }); }); })();
+(function(){ var sec=document.getElementById('closeup'); if(!sec || !('IntersectionObserver' in window)) return;
+  var shots=[].slice.call(sec.querySelectorAll('.pbi-shot'));
+  sec.classList.add('is-live'); shots[0].classList.add('is-on');
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){
+      shots.forEach(function(s){ s.classList.toggle('is-on', s===e.target); }); } }); },
+    {rootMargin:'-45% 0px -45% 0px'});
+  shots.forEach(function(s){ io.observe(s); }); })();
+(function(){ var c=document.querySelector('.pbi-cmp'); if(!c) return; var r=c.querySelector('.pbi-cmp__range');
+  function set(){ c.style.setProperty('--pos', r.value + '%'); r.setAttribute('aria-valuetext', 'Previous report ' + r.value + '%'); }
+  r.addEventListener('input', set); set(); })();
+(function(){ var dlg=document.getElementById('live'); if(!dlg || typeof dlg.showModal!=='function') return;
+  var R={
+    'r-prod':{name:'Production status', who:'manufacturer', url:'https://app.powerbi.com/view?r=eyJrIjoiZDVjNmMyOTMtODFkYS00N2ViLWE4NzYtNmE4YzU4OTNiNGIwIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D'},
+    'r-rate':{name:'Achievement rate', who:'manufacturer', url:'https://app.powerbi.com/view?r=eyJrIjoiMmU3ZDE4MjItMTYzMi00YWI0LTg4YjUtYzBlNWFhYzgyMTUyIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D'},
+    'r-defect':{name:'Defect status', who:'manufacturer', url:'https://app.powerbi.com/view?r=eyJrIjoiYjgyZDA0NWEtYWFjYS00YTViLWEzYzgtZjJhMTdjYTJjMDNjIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D'},
+    'r-attach':{name:'Attach rate', who:'retail brand', url:'https://app.powerbi.com/view?r=eyJrIjoiZTExZDRmN2EtOTZhZS00NDFjLThlOTgtYWY5NzA2YWVmNGI1IiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D'},
+    'r-opp':{name:'Sales opportunities', who:'healthcare company', url:'https://app.powerbi.com/view?r=eyJrIjoiZjY5NmYxYWUtOGE1Ni00NGNhLWFhZTAtYTgzOWE5NDRlOWUwIiwidCI6Ijg0M2Y1ZDMzLTY3ODQtNDcyZi1iZTI5LWIwYWZlODI2MjVhOCIsImMiOjEwfQ%3D%3D'} };
+  var h=dlg.querySelector('[data-live-name]'), pick=dlg.querySelector('[data-live-pick]'), list=dlg.querySelector('#live-list'), cur=null, who=dlg.querySelector('[data-live-who]'), frame=dlg.querySelector('[data-live-frame]'),
+      nw=dlg.querySelector('[data-live-new]'), narrow=window.matchMedia('(max-width:640px)'), last=null;
+  function msg(html){ var p=document.createElement('p'); p.className='pbi-live__msg'; p.innerHTML=html; return p; }
+  Object.keys(R).forEach(function(k){ var li=document.createElement('li'), b=document.createElement('button'); b.type='button'; b.setAttribute('data-live-key',k);
+    b.innerHTML='<b></b><span></span>'; b.firstChild.textContent=R[k].name; b.lastChild.textContent=R[k].who; li.appendChild(b); list.appendChild(li); });
+  var items=[].slice.call(list.querySelectorAll('button'));
+  function menu(on, focusBack){ list.hidden=!on; pick.setAttribute('aria-expanded',String(on));
+    if(on){ var c=list.querySelector('[aria-current="true"]')||items[0]; c.focus(); } else if(focusBack) pick.focus(); }
+  pick.addEventListener('click', function(){ menu(list.hidden); });
+  list.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; var k=b.getAttribute('data-live-key'); menu(false,true); if(k!==cur) load(k); });
+  list.addEventListener('keydown', function(e){ var i=items.indexOf(document.activeElement), n=null;
+    if(e.key==='ArrowDown') n=items[(i+1)%items.length]; else if(e.key==='ArrowUp') n=items[(i-1+items.length)%items.length];
+    else if(e.key==='Home') n=items[0]; else if(e.key==='End') n=items[items.length-1]; else if(e.key==='Tab') menu(false);
+    if(n){ e.preventDefault(); n.focus(); } });
+  dlg.addEventListener('pointerdown', function(e){ if(!list.hidden && !list.contains(e.target) && !pick.contains(e.target)) menu(false); });
+  function open(key, trigger){ last=trigger; load(key); dlg.showModal(); }
+  function load(key){ var r=R[key]||R['r-prod']; cur=R[key]?key:'r-prod'; h.textContent=r.name; who.textContent=r.who; frame.textContent='';
+    items.forEach(function(b){ if(b.getAttribute('data-live-key')===cur) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+    if(r.url){ nw.href=r.url; nw.hidden=false; var m=msg('<span>Loading the report</span>'); frame.appendChild(m);
+      var f=document.createElement('iframe'); f.title=r.name+' report'; f.src=r.url; f.allowFullscreen=true;
+      f.addEventListener('load', function(){ m.remove(); }); frame.appendChild(f); }
+    else { nw.hidden=true; frame.appendChild(msg('<span class="pending">Public link pending</span><span>Once the masked copy is published to the web, the live report opens here.</span>')); } }
+  function tidy(){ frame.textContent=''; list.hidden=true; pick.setAttribute('aria-expanded','false'); if(last){ var t=last; last=null; t.focus(); } }
+  function shut(){ if(dlg.open) dlg.close(); tidy(); }
+  dlg.addEventListener('close', function(){ if(!dlg.open) tidy(); });
+  dlg.addEventListener('keydown', function(e){ if(e.key==='Escape'){ e.preventDefault(); if(!list.hidden) menu(false,true); else shut(); } });
+  dlg.addEventListener('click', function(e){ if(e.target===dlg) shut(); });
+  dlg.querySelector('[data-live-close]').addEventListener('click', shut);
+  document.addEventListener('click', function(e){ var a=e.target.closest && e.target.closest('[data-live]'); if(!a) return;
+    var r=R[a.getAttribute('data-live')]; if(narrow.matches && r && r.url) return;
+    e.preventDefault(); open(a.getAttribute('data-live'), a); }); })();
+(function(){ var d=document.querySelector('.top .lang'); if(!d) return;
+  document.addEventListener('click', function(e){ if(d.open && !d.contains(e.target)) d.open=false; });
+  d.addEventListener('keydown', function(e){ if(e.key==='Escape' && d.open){ d.open=false; d.querySelector('summary').focus(); } }); })();
+(function(){ var dlg=document.getElementById('event'); if(!dlg || typeof dlg.showModal!=='function') return;
+  var EV={mail:'yushin@qualisoft.co.kr'}, KEY='pbi-event-hide-until';
+  var box=document.getElementById('event-mail'), copy=dlg.querySelector('[data-ev=copy]');
+  if(EV.mail){ box.textContent=EV.mail; copy.hidden=false; }
+  var until=0; try{ until=Number(localStorage.getItem(KEY))||0; }catch(e){}
+  if(location.hash==='#event' || Date.now()>=until) dlg.showModal();
+  dlg.addEventListener('click', function(e){
+    if(e.target===dlg){ dlg.close(); return; }
+    var b=e.target.closest && e.target.closest('[data-ev]'); if(!b) return; var act=b.getAttribute('data-ev');
+    if(act==='copy'){ var done=function(){ b.textContent='Copied'; setTimeout(function(){ b.textContent='Copy address'; },1600); },
+        pick=function(){ var r=document.createRange(); r.selectNodeContents(box); var s=getSelection(); s.removeAllRanges(); s.addRange(r); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.textContent).then(done, pick); else pick();
+      return; }
+    if(act==='day'){ try{ localStorage.setItem(KEY, String(Date.now()+24*60*60*1000)); }catch(e){} }
+    dlg.close(); }); })();
+</script>
+</body>
+</html>

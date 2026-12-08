@@ -1,0 +1,124 @@
+:root{
+    --bg:#F7F7FA;              --surface:#FFFFFF;         --text:#14142B;            --muted:#5C5B75;           --muted-2:#8B8AA3;         --line:#E4E4EE;
+  --line-2:#D5D5E3;
+  --ink-950:#0B0B1E;         --ink-900:#121230;
+  --ink-800:#1D1C45;
+  --ink-700:#2B2A63;
+  --on-dark:#F2F1FF;
+  --on-dark-muted:#A8A7C6;
+  --line-dark:rgba(255,255,255,.10);
+
+    --brand:#4640DE;           --brand-hover:#3631C4;
+  --brand-100:#EDECFF;
+  --brand-200:#D9D7FF;
+  --brand-300:#A9A6FF;       --lime:#C9F25B;            --ok:#1F9D6B;            
+    --s1:#A99BFF;  --sol-crm:var(--s1);
+  --s2:#FF8AD8;  --sol-po:var(--s2);
+  --s3:#5ED0FF;  --sol-ci:var(--s3);
+  --s4:#FFD15C;  --sol-bi:var(--s4);
+  --s5:#7EF0C1;  --sol-pp:var(--s5);
+  --s5-grad:linear-gradient(90deg,#7DE3FF,#B69CFF 55%,#FF9ECF);     --cop-grad-light:linear-gradient(90deg,#3E8FD8,#7B5BE0 55%,#D2508F);   --cop-solid:#6A4FD8;     
+    --tint:rgba(20,20,43,.05);
+  --tint-2:rgba(20,20,43,.08);
+  --hair:rgba(20,20,43,.09);
+  --glass:rgba(255,255,255,.9);
+  --glass-fx:blur(24px) saturate(180%);
+
+    --font-latin:"Instrument Sans";
+  --font-cjk:"Noto Sans KR";
+  --font:var(--font-latin),var(--font-cjk),"Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+
+    --text-hero:clamp(38px,4.9vw,66px);
+  --text-hero-xl:clamp(40px,6.4vw,88px);     --text-detail:clamp(28px,3.3vw,48px);        --text-h2:clamp(26px,2.8vw,40px);            --text-h2-detail:clamp(22px,2vw,28px);       --text-band:clamp(22px,2.2vw,28px);          --text-lead:clamp(16.5px,1.4vw,18.5px);
+  --text-body:16px;
+  --text-card:14.5px;
+  --text-tag:12.5px;
+  --text-foot:13px;
+
+    --sp-1:4px;  --sp-2:8px;  --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --sp-6:32px; --sp-7:48px; --sp-8:64px; --sp-9:88px; --sp-10:128px;
+  --max:1200px;
+  --gutter:24px;
+  --nav-h:68px;
+  --section-y:var(--sp-10);
+
+    --k:1;
+  --r-pill:999px;
+  --r-tag:6px;
+  --r-field:10px;
+  --r-product:4px;
+  --r-card:calc(24px * var(--k));
+  --r-panel:calc(28px * var(--k));
+  --r-tile:calc(18px * var(--k));
+  --r-case:calc(14px * var(--k));     --r-win:calc(16px * var(--k));
+
+    --e1:0 1px 2px rgba(20,20,43,.05);
+  --e2:0 1px 2px rgba(20,20,43,.06),0 14px 30px -16px rgba(20,20,43,.26);
+  --e3:0 2px 6px rgba(20,20,43,.07),0 30px 64px -22px rgba(20,20,43,.36);
+  --hi:inset 0 1px 0 rgba(255,255,255,.7);
+  --hi-dark:inset 0 1px 0 rgba(255,255,255,.09);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.14),0 1px 2px rgba(20,20,43,.2),0 8px 18px -8px rgba(70,64,222,.6);
+
+    --spring:cubic-bezier(.34,1.32,.64,1);     --ease-out:cubic-bezier(.23,1,.32,1);       --ease-in-out:cubic-bezier(.77,0,.175,1); 
+  --tap:44px;
+
+    --ink:var(--text);
+  --ink-secondary:var(--muted);
+  --ink-muted:var(--muted);
+  --bg-subtle:var(--bg);
+  --line-strong:var(--line-2);
+  --accent:var(--brand);
+}
+@supports (corner-shape: squircle){ :root{ --k:1.5 } }
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}   html, body{overflow-x:clip}
+html{scroll-padding-top:84px; -webkit-text-size-adjust:100%}
+html:has(body.has-cookie), html:has(#dock:not([hidden])){scroll-padding-bottom:170px}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font);
+  font-size:var(--text-body); line-height:1.65; word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased}
+html:lang(en) body{word-break:normal}
+html:lang(ja) body, html:lang(zh-Hans) body{word-break:normal; line-break:strict}
+h1,h2,h3{text-wrap:balance; margin:0}
+img{max-width:100%; height:auto}
+a{color:inherit}
+.wrap{max-width:var(--max); margin:0 auto; padding-inline:max(var(--gutter), env(safe-area-inset-left,0px))}
+@media (max-width:640px){ :root{ --gutter:16px; --section-y:var(--sp-9) } }
+
+.kicker{font-family:var(--mono); font-size:var(--text-tag); font-weight:500; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--brand); margin:0 0 var(--sp-3)}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px;
+  padding:0 24px; border-radius:var(--r-pill); font-size:15px; font-weight:600; letter-spacing:-.01em;
+  text-decoration:none; border:0; cursor:pointer; white-space:nowrap;
+  transition:background-color .15s, color .15s, transform .16s var(--ease-out)}
+.btn:active{transform:scale(.97); transition-duration:.1s}
+.btn .arrow{transition:transform .2s var(--ease-out)}
+.btn:hover .arrow{transform:translateX(4px)}
+.btn-primary{background:var(--brand); color:#fff; box-shadow:var(--shadow-primary)}
+.btn-primary:hover{background:var(--brand-hover)}
+.btn-secondary{background:var(--surface); color:var(--text); box-shadow:0 0 0 1px var(--hair), var(--e1)}
+.btn-secondary:hover{background:#EEEEF6}
+.btn-ghost{background:rgba(255,255,255,.08); color:var(--on-dark); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.btn-ghost:hover{background:rgba(255,255,255,.13)}
+.btn-sm{min-height:38px; padding:0 16px; font-size:14px}
+
+:focus-visible{outline:2px solid var(--brand); outline-offset:3px}
+:where(:focus-visible){border-radius:6px}
+.on-dark :focus-visible{outline-color:var(--brand-300)}
+
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.skip{position:absolute; left:16px; top:-60px; z-index:100; padding:10px 16px; border-radius:var(--r-pill);
+  background:var(--surface); color:var(--text); box-shadow:var(--e3); text-decoration:none; font-weight:600}
+.skip:focus{top:12px}
+
+.pending{display:inline-block; padding:1px 8px; border-radius:var(--r-tag); background:#FFF4D6; color:#6B4E00;
+  font-size:12.5px; font-weight:600; vertical-align:middle}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-property:opacity, color, background-color, border-color, box-shadow, visibility !important;
+    transition-duration:.15s !important; transition-delay:0s !important;
+    animation-duration:.01ms !important; animation-iteration-count:1 !important}
+}
