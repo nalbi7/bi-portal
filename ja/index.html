@@ -978,9 +978,10 @@ if (renderer && 'ResizeObserver' in window) {
     return ans * STEP;
   }
   let raf = 0;
-  const PULL = 800, POP = 550;
+  const PULL = 550, POP = 550;
+  const pull = t => t < 0.18 ? 0.5 * t / 0.18 : 0.5 + 0.5 * ((t - 0.18) / 0.82) ** 1.6;
   let sinkRaf = 0, lastY = scrollY, upAcc = 0, gNow = 0, gFrom = 0, tA = 0, tR = 0, gapA = 0;
-  const gAt = now => R2.mode === 1 ? gFrom + (1 - gFrom) * Math.min(1, (now - tA) / PULL) ** 2
+  const gAt = now => R2.mode === 1 ? gFrom + (1 - gFrom) * pull(Math.min(1, (now - tA) / PULL))
                   : R2.mode === -1 ? gFrom * (1 - (1 - (1 - Math.min(1, (now - tR) / POP)) ** 3)) : 0;
   function sinkTick() {
     sinkRaf = 0; draw();
