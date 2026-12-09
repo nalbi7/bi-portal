@@ -268,25 +268,46 @@ a{color:inherit}
   .pbi-live__acts .btn{display:none}
   .pbi-live__frame{aspect-ratio:auto; max-height:none; height:100%}
 }
-.pbi-ev{width:min(440px, calc(100% - 2 * var(--sp-4))); max-height:calc(100% - 2 * var(--sp-4)); padding:0; border:0; overflow:auto; overscroll-behavior:contain;
-  border-radius:var(--r-wall); background:var(--surface); color:var(--text); box-shadow:var(--shadow-dialog)}
-.pbi-ev::backdrop{background:color-mix(in oklab, var(--bg) 78%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
-.pbi-ev__body{display:grid; gap:var(--sp-4); padding:var(--sp-6) var(--sp-6) var(--sp-5)}
-.pbi-ev h2{font-size:clamp(21px, 5.4vw, 25px); line-height:1.36; letter-spacing:-.025em; font-weight:750; overflow-wrap:break-word; min-width:0}
+.pbi-ev{width:min(480px, calc(100% - 2 * var(--sp-4))); max-height:calc(100% - 2 * var(--sp-4)); padding:0; border:0; overflow:auto; overscroll-behavior:contain;
+  background:transparent; color:var(--text)}
+.pbi-ev::backdrop{background:color-mix(in oklab, var(--bg) 82%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.pbi-ev__poster{position:relative; overflow:clip; border-radius:var(--r-wall); background:var(--surface); box-shadow:var(--shadow-dialog);
+  background-image:radial-gradient(110% 70% at 100% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 62%)}
+.pbi-ev__poster::before{content:""; position:absolute; inset:0 0 auto; height:220px; pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size:100% 30px, 76px 100%; -webkit-mask-image:linear-gradient(#000, transparent); mask-image:linear-gradient(#000, transparent)}
+.pbi-ev__body{position:relative; display:grid; gap:var(--sp-4); padding:var(--sp-6) var(--sp-6) var(--sp-5)}
+.pbi-ev__mark{display:flex; align-items:flex-end; gap:var(--sp-3); height:40px; margin-bottom:var(--sp-2)}
+.pbi-ev__cells{display:grid; grid-template-columns:repeat(3, 12px); grid-auto-rows:9px; gap:3px}
+.pbi-ev__cells i{border-radius:2px; background:var(--line-2)}
+.pbi-ev__mark svg{align-self:center; color:var(--muted)}
+.pbi-ev__bars{display:flex; align-items:flex-end; gap:4px; height:40px}
+.pbi-ev__bars i{width:9px; border-radius:2px 2px 0 0; background:var(--accent)}
+.pbi-ev__bars i:nth-child(1){height:38%} .pbi-ev__bars i:nth-child(2){height:62%} .pbi-ev__bars i:nth-child(3){height:48%} .pbi-ev__bars i:nth-child(4){height:100%}
+.pbi-ev h2{font-size:clamp(22px, 5.6vw, 27px); line-height:1.32; letter-spacing:-.03em; font-weight:780; overflow-wrap:break-word; min-width:0}
 .pbi-ev p{margin:0; font-size:15px; line-height:1.7; color:var(--muted)}
-.pbi-ev__mail{display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-radius:var(--r-btn);
-  background:var(--bg); box-shadow:inset 0 0 0 1px var(--line)}
-.pbi-ev__mail > div{display:grid; gap:2px; flex:1; min-width:0}
-.pbi-ev__mail span:first-child{font-size:var(--text-tag); color:var(--muted)}
+.pbi-ev__facts{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--sp-3); margin:var(--sp-2) 0 0; padding:var(--sp-4) 0 0; list-style:none; border-top:1px solid var(--line)}
+.pbi-ev__facts li{display:grid; gap:2px; align-content:start; min-width:0}
+.pbi-ev__facts span{font-size:var(--text-tag); color:var(--muted)}
+.pbi-ev__facts b{font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:break-word}
+.pbi-ev__facts li:first-child b{color:var(--accent)}
+.pbi-ev p.pbi-ev__note{font-size:13px; line-height:1.6}
+.pbi-ev__cta{position:relative; display:flex; align-items:center; gap:var(--sp-4); padding:var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-6); background:var(--bg); border-top:1px solid var(--line)}
+.pbi-ev__mail{display:grid; gap:1px; flex:1; min-width:0; justify-items:start}
+.pbi-ev__mail > span{font-size:var(--text-tag); color:var(--muted)}
 .pbi-ev__mail strong{font-size:16px; font-weight:650; overflow-wrap:anywhere; user-select:all}
-.pbi-ev p.pbi-ev__note{font-size:var(--text-small); line-height:1.6}
-.pbi-ev__foot{display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line)}
-.pbi-ev__foot button{min-height:52px; border:0; background:none; font:inherit; font-size:15px; color:var(--muted); cursor:pointer;
+.pbi-ev__copy{min-height:28px; padding:0; border:0; background:none; font:inherit; font-size:13px; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.pbi-ev__copy:hover{color:var(--accent-hover)}
+.pbi-ev__cta .btn{flex:none}
+.pbi-ev__foot{display:flex; justify-content:flex-end; gap:var(--sp-2); padding-top:var(--sp-2)}
+.pbi-ev__foot button{min-height:32px; padding:0 10px; border:0; border-radius:8px; background:none; font:inherit; font-size:13px; color:var(--muted); cursor:pointer;
   transition:background-color .15s var(--ease-out), color .15s var(--ease-out)}
-.pbi-ev__foot button + button{border-left:1px solid var(--line); color:var(--text); font-weight:650}
 .pbi-ev__foot button:hover{background:var(--line); color:var(--text)}
-.pbi-ev__foot button:focus-visible{outline-offset:-3px; border-radius:0}
-@media (max-width:480px){ .pbi-ev__body{padding:var(--sp-5) var(--sp-5) var(--sp-4)} .pbi-ev h2{font-size:20px} }
+@media (max-width:480px){
+  .pbi-ev__body{padding:var(--sp-5) var(--sp-5) var(--sp-4)}
+  .pbi-ev__cta{flex-direction:column; align-items:stretch; gap:var(--sp-3); padding:var(--sp-4) var(--sp-5)}
+  .pbi-ev__facts b{font-size:15px}
+}
 @media (prefers-reduced-motion:no-preference){
   .pbi-ev[open]{animation:pbi-pop .22s var(--ease-out)}
   .pbi-ev[open]::backdrop{animation:pbi-fade .2s var(--ease-out)}
@@ -546,15 +567,18 @@ a{color:inherit}
   <div class="pbi-live__frame" data-live-frame></div>
 </dialog>
 <dialog class="pbi-ev" id="event" aria-labelledby="event-h">
-  <div class="pbi-ev__body">
-    <h2 id="event-h">Excel をお送りいただければ<br>Power&nbsp;BI のデモをお作りします</h2>
-    <p>今お使いの Excel ファイルをメールでお送りください。<br>そのデータで Power BI レポートを作ってお見せします。</p>
-    <div class="pbi-ev__mail">
-      <div><span>送り先</span><strong id="event-mail">yushin@qualisoft.co.kr</strong></div>
-      <button class="btn btn-quiet btn-sm" type="button" data-ev="copy" aria-describedby="event-mail" hidden>アドレスをコピー</button>
+  <div class="pbi-ev__poster">
+    <div class="pbi-ev__body">
+      <div class="pbi-ev__mark" aria-hidden="true"><span class="pbi-ev__cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><svg width="22" height="12" viewBox="0 0 22 12"><path d="M1 6h18M14 1.5 19.5 6 14 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pbi-ev__bars"><i></i><i></i><i></i><i></i></span></div>
+      <h2 id="event-h">Excel をお送りいただければ<br>Power&nbsp;BI のデモをお作りします</h2>
+      <p>今お使いの Excel ファイルをメールでお送りください。<br>そのデータで Power BI レポートを作ってお見せします。</p>
+      <ul class="pbi-ev__facts"><li><span>費用</span><b>無料</b></li><li><span>期間</span><b>1週間以内</b></li><li><span>受け取ったファイル</span><b>1か月後に削除</b></li></ul>
+      <p class="pbi-ev__note">件名に会社名をご記入ください。<br>氏名・連絡先などの個人情報を含む列は除いてお送りください。</p>
     </div>
-    <p class="pbi-ev__note">件名に会社名をご記入ください。<br>氏名・連絡先などの個人情報を含む列は除いてお送りください。</p>
-    <p class="pbi-ev__note">費用は無料で、1週間以内にお作りしてお見せします。<br>受け取ったファイルは1か月後に削除します。</p>
+    <div class="pbi-ev__cta">
+      <div class="pbi-ev__mail"><span>送り先</span><strong id="event-mail">yushin@qualisoft.co.kr</strong><button class="pbi-ev__copy" type="button" data-ev="copy" aria-describedby="event-mail" hidden>アドレスをコピー</button></div>
+      <a class="btn btn-primary" href="https://www.dynamics365.co.kr/ja/demo/?sol=bi" target="_blank" rel="noopener">デモ申し込み<span class="vh">(新しいウィンドウ)</span></a>
+    </div>
   </div>
   <div class="pbi-ev__foot">
     <button type="button" data-ev="day">24時間表示しない</button>
