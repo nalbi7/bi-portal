@@ -165,16 +165,18 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 .pbi-mob{background:var(--surface); padding-block:var(--sp-10)}
 .pbi-mob__grid{display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:var(--sp-8); align-items:center}
 .pbi-mob__text{display:grid; gap:var(--sp-5); align-content:center}
-.pbi-mob__title{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-5)}
-.pbi-mob__title .pbi-ex__h{min-width:0}
-.pbi-mob__mark{flex:none; width:clamp(48px,5.2vw,72px); height:auto}
 .pbi-facts{list-style:none; margin:var(--sp-3) 0 0; padding:0; display:grid; gap:var(--sp-4)}
 .pbi-facts li{display:grid; gap:4px; padding-top:var(--sp-4); border-top:1px solid var(--line)}
 .pbi-facts b{font-size:var(--text-q); font-weight:700; letter-spacing:-.015em}
 .pbi-facts span{color:var(--muted); font-size:15px}
 .pbi-mob__stage{position:relative; margin:0; padding:0 0 var(--sp-8) 12%}
+.pbi-mob__mark{position:absolute; z-index:0; top:-14%; width:clamp(120px,15vw,200px); height:auto;
+  right:calc(-1 * max(0px, min(7vw, (100vw - 1200px) / 2 + 8px)))}
+@media (max-width:1359px){ .pbi-mob__mark{right:0; top:-34%} }
+@media (max-width:960px){ .pbi-mob__mark{width:80px; top:-56px} }
+.pbi-mob__stage .pbi-teams{position:relative; z-index:1}
 .pbi-mob__stage .pbi-teams{width:min(100%, 636px); aspect-ratio:636 / 376}
-.pbi-mob__stage .pbi-phone{position:absolute; left:0; bottom:0; width:min(182px, 26%); aspect-ratio:9 / 19.5; border-radius:calc(var(--r-sheet) * 2);
+.pbi-mob__stage .pbi-phone{position:absolute; z-index:2; left:0; bottom:0; width:min(182px, 26%); aspect-ratio:9 / 19.5; border-radius:calc(var(--r-sheet) * 2);
   background-color:var(--sheet-2); box-shadow:var(--shadow-float)}
 .pbi-mob__stage figcaption{margin-top:var(--sp-4); padding-left:calc(15% + var(--sp-4)); font-size:var(--text-tag); color:var(--muted)}
 .pbi-mob__stage figcaption b{color:var(--text); font-weight:650}
@@ -512,7 +514,7 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 <section class="pbi-mob" id="anywhere" aria-labelledby="mob-h">
   <div class="wrap pbi-mob__grid">
     <div class="pbi-mob__text">
-      <div class="pbi-mob__title"><h2 class="pbi-ex__h" id="mob-h">手机和 Teams 中也能打开</h2><svg class="pbi-mob__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="tms-a" x1="5.822" y1="11.568" x2="20.178" y2="36.432" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5a62c3"/><stop offset=".5" stop-color="#4d55bd"/><stop offset="1" stop-color="#3940ab"/></linearGradient></defs><path d="M31.993 19H43.1a1.9 1.9 0 0 1 1.9 1.9v10.117A6.983 6.983 0 0 1 38.017 38h-.033A6.983 6.983 0 0 1 31 31.017V19.993a.993.993 0 0 1 .993-.993z" fill="#5059c9"/><circle cx="39.5" cy="12.5" r="4.5" fill="#5059c9"/><circle cx="25.5" cy="10.5" r="6.5" fill="#7b83eb"/><path d="M34.167 19H15.833A1.88 1.88 0 0 0 14 20.923v11.539A11.279 11.279 0 0 0 25 44a11.279 11.279 0 0 0 11-11.538V20.923A1.88 1.88 0 0 0 34.167 19z" fill="#7b83eb"/><path fill="none" d="M0 0h48v48H0z"/><path d="M26 19v16.17a1.841 1.841 0 0 1-1.14 1.69 1.772 1.772 0 0 1-.69.14h-9.29c-.13-.33-.25-.66-.35-1a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".1"/><path d="M25 19v17.17a1.772 1.772 0 0 1-.14.69A1.841 1.841 0 0 1 23.17 38h-7.82c-.17-.33-.33-.66-.47-1s-.25-.66-.35-1a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".2"/><path d="M25 19v15.17A1.844 1.844 0 0 1 23.17 36h-8.64a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".2"/><path d="M24 19v15.17A1.844 1.844 0 0 1 22.17 36h-7.64a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".2"/><path d="M26 13.83v3.15c-.17.01-.33.02-.5.02s-.33-.01-.5-.02a5.489 5.489 0 0 1-1-.16A6.5 6.5 0 0 1 19.5 13a5.556 5.556 0 0 1-.32-1h4.99A1.837 1.837 0 0 1 26 13.83z" opacity=".1"/><path d="M25 14.83v2.15a5.489 5.489 0 0 1-1-.16A6.5 6.5 0 0 1 19.5 13h3.67A1.837 1.837 0 0 1 25 14.83z" opacity=".2"/><path d="M25 14.83v2.15a5.489 5.489 0 0 1-1-.16A6.5 6.5 0 0 1 19.5 13h3.67A1.837 1.837 0 0 1 25 14.83z" opacity=".2"/><path d="M24 14.83v1.99A6.5 6.5 0 0 1 19.5 13h2.67A1.837 1.837 0 0 1 24 14.83z" opacity=".2"/><rect x="2" y="13" width="22" height="22" rx="1.833" fill="url(#tms-a)"/><path d="M17.824 19.978h-3.665v9.98h-2.335v-9.98H8.176v-1.936h9.648z" fill="#fff"/></svg></div>
+      <h2 class="pbi-ex__h" id="mob-h">手机和 Teams 中也能打开</h2>
       <p class="pbi-ex__lead">同一份报表既可在手机上查看，也可在 Teams 标签页中查看。</p>
       <ul class="pbi-facts">
         <li><b>手机竖屏</b><span>在 Power BI 应用中查看时，可以单独制作适合手机竖屏的布局。</span></li>
@@ -521,6 +523,7 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
       </ul>
     </div>
     <figure class="pbi-mob__stage">
+      <svg class="pbi-mob__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="tms-a" x1="5.822" y1="11.568" x2="20.178" y2="36.432" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5a62c3"/><stop offset=".5" stop-color="#4d55bd"/><stop offset="1" stop-color="#3940ab"/></linearGradient></defs><path d="M31.993 19H43.1a1.9 1.9 0 0 1 1.9 1.9v10.117A6.983 6.983 0 0 1 38.017 38h-.033A6.983 6.983 0 0 1 31 31.017V19.993a.993.993 0 0 1 .993-.993z" fill="#5059c9"/><circle cx="39.5" cy="12.5" r="4.5" fill="#5059c9"/><circle cx="25.5" cy="10.5" r="6.5" fill="#7b83eb"/><path d="M34.167 19H15.833A1.88 1.88 0 0 0 14 20.923v11.539A11.279 11.279 0 0 0 25 44a11.279 11.279 0 0 0 11-11.538V20.923A1.88 1.88 0 0 0 34.167 19z" fill="#7b83eb"/><path fill="none" d="M0 0h48v48H0z"/><path d="M26 19v16.17a1.841 1.841 0 0 1-1.14 1.69 1.772 1.772 0 0 1-.69.14h-9.29c-.13-.33-.25-.66-.35-1a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".1"/><path d="M25 19v17.17a1.772 1.772 0 0 1-.14.69A1.841 1.841 0 0 1 23.17 38h-7.82c-.17-.33-.33-.66-.47-1s-.25-.66-.35-1a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".2"/><path d="M25 19v15.17A1.844 1.844 0 0 1 23.17 36h-8.64a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".2"/><path d="M24 19v15.17A1.844 1.844 0 0 1 22.17 36h-7.64a12.179 12.179 0 0 1-.53-3.54V20.92A1.877 1.877 0 0 1 15.83 19z" opacity=".2"/><path d="M26 13.83v3.15c-.17.01-.33.02-.5.02s-.33-.01-.5-.02a5.489 5.489 0 0 1-1-.16A6.5 6.5 0 0 1 19.5 13a5.556 5.556 0 0 1-.32-1h4.99A1.837 1.837 0 0 1 26 13.83z" opacity=".1"/><path d="M25 14.83v2.15a5.489 5.489 0 0 1-1-.16A6.5 6.5 0 0 1 19.5 13h3.67A1.837 1.837 0 0 1 25 14.83z" opacity=".2"/><path d="M25 14.83v2.15a5.489 5.489 0 0 1-1-.16A6.5 6.5 0 0 1 19.5 13h3.67A1.837 1.837 0 0 1 25 14.83z" opacity=".2"/><path d="M24 14.83v1.99A6.5 6.5 0 0 1 19.5 13h2.67A1.837 1.837 0 0 1 24 14.83z" opacity=".2"/><rect x="2" y="13" width="22" height="22" rx="1.833" fill="url(#tms-a)"/><path d="M17.824 19.978h-3.665v9.98h-2.335v-9.98H8.176v-1.936h9.648z" fill="#fff"/></svg>
       <div class="pbi-sheet pbi-teams" style="background-image:url(../img/teams-2x.png); background-image:image-set(url(../img/teams-1x.png) 1x, url(../img/teams-2x.png) 2x)" role="img" data-src data-slot="teams" data-kind="product" data-alt="显示在 Teams 聊天顶部标签页中的制造商生产状况报表。数字为随机值" aria-label="显示在 Teams 聊天顶部标签页中的制造商生产状况报表。数字为随机值"></div>
       <div class="pbi-sheet pbi-phone" style="background-image:url(../img/phone-2x.png); background-image:image-set(url(../img/phone-1x.png) 1x, url(../img/phone-2x.png) 2x)" role="img" data-src data-slot="phone" data-kind="product" data-alt="按手机宽度竖向重新排列的生产状况：数字卡片、良品率环形图、品目分类柱形图、每周趋势。数字为随机值" aria-label="按手机宽度竖向重新排列的生产状况：数字卡片、良品率环形图、品目分类柱形图、每周趋势。数字为随机值"></div>
       <figcaption><b>制造商</b>的生产状况报表在 Teams 标签页和手机宽度下的显示。<br>数字已替换，报表为韩语。</figcaption>
