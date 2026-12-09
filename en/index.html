@@ -774,14 +774,15 @@ if (renderer && 'ResizeObserver' in window) {
     vertexColors: true, roughness: 0.72, metalness: 0,
     clearcoat: 0.12, clearcoatRoughness: 0.8, envMapIntensity: 0.7,
   });
-  const U = { uHead: { value: 0 }, uTaper: { value: 140 }, uGlow: { value: 0.14 }, uEnd: { value: 1e9 }, uSink: { value: 0 } };
+  const U = { uHead: { value: 0 }, uTaper: { value: 140 }, uGlow: { value: 0.14 }, uEnd: { value: 1e9 }, uSink: { value: 0 }, uGapA: { value: 0 }, uGapB: { value: 0 }, uGapOn: { value: 0 } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aCenter;\nattribute float aL;\nuniform float uHead;\nuniform float uTaper;\nuniform float uEnd;\nuniform float uSink;')
+      .replace('#include <common>', '#include <common>\nattribute vec3 aCenter;\nattribute float aL;\nuniform float uHead;\nuniform float uTaper;\nuniform float uEnd;\nuniform float uSink;\nuniform float uGapA;\nuniform float uGapB;\nuniform float uGapOn;')
       .replace('#include <begin_vertex>',
         'float k = clamp((uHead - aL) / uTaper, 0.0, 1.0);\nk = sqrt(k * (2.0 - k));\n' +
-        'k *= 1.0 - (0.5 + 0.5 * uSink) * smoothstep(uEnd - 260.0 - 240.0 * uSink, uEnd, aL);\nvec3 transformed = aCenter + (position - aCenter) * k;');
+        'k *= 1.0 - (0.5 + 0.5 * uSink) * smoothstep(uEnd - 260.0 - 240.0 * uSink, uEnd, aL);\n' +
+        'k *= 1.0 - uGapOn * smoothstep(uGapA - 60.0, uGapA, aL) * (1.0 - smoothstep(uGapB, uGapB + 90.0, aL));\nvec3 transformed = aCenter + (position - aCenter) * k;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uGlow;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor * uGlow;');
@@ -813,7 +814,7 @@ if (renderer && 'ResizeObserver' in window) {
   };
   const STEP = 5, RAD = 48;
   let runMax = new Float32Array(0), total = 0, A = 60, PX = new Float32Array(0), PY = new Float32Array(0), sig = '', KL = [];
-  const R2 = window.ribbon = { active: false, head: 0, total: 0, arrive: {}, tint: {}, end: false, t0: 0 };
+  const R2 = window.ribbon = { active: false, head: 0, total: 0, arrive: {}, tint: {}, end: false, mode: 0, kickAt: 0, popAt: 0 };
   const MARKS = ['.pbi-ba__mark', '.pbi-mob__mark', '.pbi-base__mark'];
   function sample(pts) {
     const dense = [];
@@ -976,18 +977,39 @@ if (renderer && 'ResizeObserver' in window) {
     while (lo <= hi) { const mid = (lo + hi) >> 1; if (runMax[mid] <= y) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
     return ans * STEP;
   }
-  let raf = 0, sinkRaf = 0;
-  function sinkTick() { sinkRaf = 0; if (!R2.t0) return; draw(); if (performance.now() - R2.t0 < 1500) sinkRaf = requestAnimationFrame(sinkTick); }
+  let raf = 0;
+  const PULL = 800, POP = 550;
+  let sinkRaf = 0, lastY = scrollY, upAcc = 0, gNow = 0, gFrom = 0, tA = 0, tR = 0, gapA = 0;
+  const gAt = now => R2.mode === 1 ? gFrom + (1 - gFrom) * Math.min(1, (now - tA) / PULL) ** 2
+                  : R2.mode === -1 ? gFrom * (1 - (1 - (1 - Math.min(1, (now - tR) / POP)) ** 3)) : 0;
+  function sinkTick() {
+    sinkRaf = 0; draw();
+    const now = performance.now();
+    if ((R2.mode === 1 && now < R2.kickAt + 1300) || (R2.mode === -1 && now < tR + POP + 1300)) sinkRaf = requestAnimationFrame(sinkTick);
+    else if (R2.mode === -1) { R2.mode = 0; draw(); }
+  }
+  const run = () => { if (!sinkRaf) sinkRaf = requestAnimationFrame(sinkTick); };
   function draw() {
     raf = 0;
     if (!mesh || !wide.matches) { renderer.clear(); R2.active = false; dispatchEvent(new Event('ribbon:frame')); return; }
     const hd = still.matches ? total : headAt(scrollY + innerHeight * 0.72);
     U.uHead.value = still.matches ? total + U.uTaper.value : hd + U.uTaper.value * 0.6;
+    const now = performance.now(), dy = scrollY - lastY; lastY = scrollY;
+    upAcc = dy < 0 ? upAcc - dy : dy > 0 ? 0 : upAcc;
     if (R2.end && !still.matches) {
-      if (hd >= (PX.length - 2) * STEP) { if (!R2.t0) { R2.t0 = performance.now(); if (!sinkRaf) sinkRaf = requestAnimationFrame(sinkTick); } }
-      else if (hd < total - 120) R2.t0 = 0;
-    } else R2.t0 = 0;
-    U.uSink.value = R2.t0 ? 1 - (1 - Math.min(1, (performance.now() - R2.t0) / 450)) ** 3 : 0;
+      const atEnd = hd >= (PX.length - 2) * STEP;
+      if (R2.mode !== 1 && atEnd && dy > 0) {
+        let r = PX.length - 1;
+        while (r > 0 && PY[r] >= scrollY && PY[r] <= scrollY + innerHeight && PX[r] >= scrollX && PX[r] <= scrollX + innerWidth) r--;
+        if (R2.mode === 0) gapA = Math.max(0, total - 2 * (total - r * STEP));
+        gFrom = gAt(now); tA = now; R2.mode = 1; R2.kickAt = now + PULL; run();
+      } else if (R2.mode === 1 && upAcc > 30) {
+        gFrom = gAt(now); tR = now; R2.mode = -1; R2.popAt = now; run();
+      } else if (R2.mode !== 0 && hd < total - 600) R2.mode = 0;
+    } else R2.mode = 0;
+    gNow = gAt(now);
+    U.uGapA.value = gapA; U.uGapB.value = gapA + (total - gapA + 120) * gNow; U.uGapOn.value = Math.min(1, gNow / 0.03);
+    U.uSink.value = Math.min(1, gNow * 4);
     R2.active = true; R2.head = U.uHead.value; R2.total = total; R2.still = still.matches;
     dispatchEvent(new Event('ribbon:frame'));
     cam.position.x = scrollX; cam.position.y = -scrollY;
@@ -1182,7 +1204,11 @@ function make(ic) {
     const a = (R && R.active && !R.still && wide.matches && La != null) ? clamp01((w0 - (r.top + r.height / 2) / innerHeight) / w1) : 1;
     const tint = (R && R.tint[ic.sel]) || [1, 1, 1], n = parts.length;
     let kick = 0, glow = 0;
-    if (ic.sink && R && R.active && R.t0) { const t = (performance.now() - R.t0) / 1000 - 0.1; if (t > 0) { kick = Math.exp(-4.5 * t) * Math.sin(2 * Math.PI * 1.7 * t); glow = 0.5 * Math.exp(-5 * t); } }
+    const now = performance.now(), wave = t => Math.exp(-4.5 * t) * Math.sin(2 * Math.PI * 1.7 * t);
+    if (ic.sink && R && R.active) {
+      if (R.mode === 1 && now >= R.kickAt) { const t = (now - R.kickAt) / 1000; kick = wave(t); glow = 0.5 * Math.exp(-5 * t); }
+      else if (R.mode === -1 && now >= R.popAt) { const t = (now - R.popAt) / 1000; kick = -0.6 * wave(t); glow = 0.3 * Math.exp(-5 * t); }
+    }
     grp.position.set(-1.1 * kick, -0.9 * kick, -6 * kick);
     grp.scale.setScalar(1 - 0.07 * kick);
     grp.rotation.x -= 0.12 * kick; grp.rotation.y += 0.18 * kick;
