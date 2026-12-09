@@ -789,6 +789,13 @@ if (renderer && 'ResizeObserver' in window) {
   const col = n => { const c = new THREE.Color(); try { c.setStyle(getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#F2B33D'); } catch (e) { c.set(0xF2B33D); } return c; };
   let STOPS = [];
   const readColors = () => { STOPS = [[0, col('--ribbon-0')], [0.12, col('--ribbon-1')], [0.26, col('--ribbon-a')], [0.48, col('--ribbon-b')], [0.72, col('--ribbon-c')], [1, col('--ribbon-d')]]; };
+  const colorAtL = (L, out) => {
+    for (let i = 0; i < STOPS.length - 1; i++) {
+      const [t0, c0] = STOPS[i], [t1, c1] = STOPS[i + 1];
+      if (L <= t1) return out.copy(c0).lerp(c1, Math.max(0, (L - t0) / ((t1 - t0) || 1)));
+    }
+    return out.copy(STOPS[STOPS.length - 1][1]);
+  };
   const colorAt = (t, out) => {
     for (let i = 0; i < STOPS.length - 1; i++) {
       const [t0, c0] = STOPS[i], [t1, c1] = STOPS[i + 1];
@@ -804,7 +811,9 @@ if (renderer && 'ResizeObserver' in window) {
     return { l: b.left + scrollX, t: b.top + scrollY, r: b.right + scrollX, b: b.bottom + scrollY, w: b.width, h: b.height };
   };
   const STEP = 5, RAD = 48;
-  let runMax = new Float32Array(0), total = 0, A = 60, PX = new Float32Array(0), PY = new Float32Array(0), sig = '';
+  let runMax = new Float32Array(0), total = 0, A = 60, PX = new Float32Array(0), PY = new Float32Array(0), sig = '', KL = [];
+  const R2 = window.ribbon = { active: false, head: 0, total: 0, arrive: {}, tint: {} };
+  const MARKS = ['.pbi-ba__mark', '.pbi-mob__mark', '.pbi-base__mark'];
   function sample(pts) {
     const dense = [];
     for (let i = 0; i < pts.length - 1; i++) {
@@ -818,6 +827,7 @@ if (renderer && 'ResizeObserver' in window) {
     const n = dense.length / 2, acc = new Float64Array(n);
     for (let i = 1; i < n; i++) acc[i] = acc[i - 1] + Math.hypot(dense[2 * i] - dense[2 * i - 2], dense[2 * i + 1] - dense[2 * i - 1]);
     total = acc[n - 1];
+    KL = pts.map((_, i) => acc[Math.min(n - 1, i * 64)]);
     const rings = Math.floor(total / STEP) + 1;
     PX = new Float32Array(rings); PY = new Float32Array(rings);
     for (let r = 0, j = 0; r < rings; r++) {
@@ -834,11 +844,15 @@ if (renderer && 'ResizeObserver' in window) {
           W = box('.pbi-ex .pbi-panel:not([hidden]) .pbi-wall'), C = box('#cu-h', true);
     if (!H || !Sh || !E || !W || !C) return;
     const vw = document.documentElement.clientWidth;
-    const now = [H, Sh, E, W, C].map(b => [b.l, b.t, b.r, b.b].map(Math.round).join(',')).join('|') + '|' + vw;
+    const ico = s => box(s + '.ico3d') || box(s);
+    const PB = ico(MARKS[0]), CP = box('.pbi-cmp'), T = ico(MARKS[1]), ST = box('.pbi-mob__stage'), F = ico(MARKS[2]);
+    const two = PB && CP && T && ST && F;
+    const mid = b => [b.l + b.w / 2, b.t + b.h / 2];
+    const now = [H, Sh, E, W, C, PB, CP, T, ST, F].filter(Boolean).map(b => [b.l, b.t, b.r, b.b].map(Math.round).join(',')).join('|') + '|' + vw;
     if (now === sig && mesh) { resize(); return; }
     sig = now;
     A = Math.max(36, Math.min(78, W.l * 0.46));
-    sample([
+    const P1 = [
       [-200, H.t + 90],
       [H.l + H.w * 0.45, H.t - 90],
       [Sh.l + 140, Sh.t + 70],
@@ -853,8 +867,37 @@ if (renderer && 'ResizeObserver' in window) {
       [C.r + 220, C.t + C.h * 0.5],
       [C.r + 560, C.t - 50],
       [vw + 300, C.t - 110],
-    ]);
+    ];
+    const P2 = two ? [
+      [vw + 420, C.t + 400],
+      [vw + 420, PB.t - 700],
+      [vw + 240, PB.t - 300],
+      [PB.r + 150, PB.t - 30],
+      mid(PB),
+      [CP.r + 70, CP.t + 220],
+      [CP.r + 60, CP.b - 60],
+      [Math.max(T.r, ST.r) + 70, T.t - 40],
+      mid(T),
+      [ST.r + 60, ST.t + ST.h * 0.55],
+      [ST.r + 55, ST.b + 40],
+      [F.r + 110, F.t - 90],
+      [F.l + F.w * 0.48, F.t + F.h * 0.52],
+    ] : [];
+    sample(P1.concat(P2));
     readColors();
+    const L1 = KL[P1.length - 1];
+    STOPS = STOPS.map(([t, c]) => [t * L1, c]);
+    R2.arrive = {}; R2.tint = {};
+    if (two) {
+      const near = b => { const [x, y] = mid(b); let bi = 0, bd = Infinity; for (let r = Math.floor(L1 / STEP); r < PX.length; r++) { const d = (PX[r] - x) ** 2 + (PY[r] - y) ** 2; if (d < bd) { bd = d; bi = r; } } return bi * STEP; };
+      const aP = near(PB), aT = near(T), aF = near(F), cc = h => new THREE.Color().setStyle(h);
+      STOPS.push([KL[P1.length + 2], cc('#B53A2D')], [KL[P1.length + 3], cc('#F7C544')], [aP, cc('#E6AD10')],
+        [aP + (aT - aP) * 0.35, cc('#EE7029')], [aP + (aT - aP) * 0.68, cc('#C8478A')], [aT, cc('#7B83EB')],
+        [aT + (aF - aT) * 0.5, cc('#4C7FE0')], [aF - 60, cc('#2AAA92')], [total + 1, cc('#60E9D0')]);
+      R2.arrive = { [MARKS[0]]: aP, [MARKS[1]]: aT, [MARKS[2]]: aF };
+      const tc = new THREE.Color();
+      for (const [k, L] of Object.entries(R2.arrive)) { colorAtL(L, tc); R2.tint[k] = [tc.r, tc.g, tc.b]; }
+    } else STOPS.push([total + 1, STOPS[STOPS.length - 1][1]]);
     build();
     resize();
   }
@@ -886,7 +929,7 @@ if (renderer && 'ResizeObserver' in window) {
       const { L, tx, ty, th } = R[r], sc = sm[r];
       const nx = -ty, ny = tx, ct = Math.cos(th), st = Math.sin(th);
       const zc = 90 * Math.sin(L / 1400 * Math.PI), cx = PX[r], cy = -PY[r];
-      colorAt(L / total, c);
+      colorAtL(L, c);
       for (let j = 0; j < RAD; j++) {
         const f = j / RAD * Math.PI * 2, cf = Math.cos(f), sf = Math.sin(f);
         const u = A * cf, v = B * sf;
@@ -934,8 +977,10 @@ if (renderer && 'ResizeObserver' in window) {
   let raf = 0;
   function draw() {
     raf = 0;
-    if (!mesh || !wide.matches) { renderer.clear(); return; }
+    if (!mesh || !wide.matches) { renderer.clear(); R2.active = false; dispatchEvent(new Event('ribbon:frame')); return; }
     U.uHead.value = still.matches ? total + U.uTaper.value : headAt(scrollY + innerHeight * 0.72) + U.uTaper.value * 0.6;
+    R2.active = true; R2.head = U.uHead.value; R2.total = total; R2.still = still.matches;
+    dispatchEvent(new Event('ribbon:frame'));
     cam.position.x = scrollX; cam.position.y = -scrollY;
     renderer.render(scene, cam);
   }
@@ -944,10 +989,174 @@ if (renderer && 'ResizeObserver' in window) {
   let lt = 0; const later = () => { clearTimeout(lt); lt = setTimeout(layout, 120); };
   new ResizeObserver(later).observe(document.body);
   addEventListener('load', later);
+  addEventListener('ico3d:ready', () => { sig = ''; later(); });
   still.addEventListener('change', draw);
   wide.addEventListener('change', layout);
   layout();
 }
+</script>
+<style>
+.ico3d{display:block; aspect-ratio:1 / 1}
+.pbi-ba__mark.ico3d, .pbi-base__mark.ico3d, .pbi-mob__mark.ico3d{width:clamp(168px,20vw,280px)}
+@media (max-width:960px){ .pbi-mob__mark.ico3d{width:112px} }
+@media (max-width:640px){ .pbi-ba__mark.ico3d, .pbi-base__mark.ico3d{width:90px} }
+</style>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from '../js/three/RoomEnvironment.js';
+import { SVGLoader } from '../js/three/SVGLoader.js';
+import { mergeVertices } from '../js/three/BufferGeometryUtils.js';
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const wide = matchMedia('(min-width: 900px)');
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const backOut = t => { const c = 1.6; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+const L = (x1, y1, x2, y2, stops) => ({ x1, y1, x2, y2, stops });
+const solid = c => L(0, 0, 1, 0, [[0, c], [1, c]]);
+const ICONS = [
+  { sel: '.pbi-ba__mark', b: 1.1, d: 1.4, step: 2.4, pieces: [
+    { m: '<rect x="25.667" y="4" width="13.333" height="40" rx="1.667"/>', g: L(23.445, 4, 41.027, 41.268, [[0, '#E6AD10'], [1, '#C87E0E']]), z: 0 },
+    { m: '<rect x="17.333" y="14" width="13.334" height="30" rx="1.667"/>', g: L(17.333, 14, 32.119, 42.677, [[0, '#F6D751'], [1, '#E6AD10']]), z: 1 },
+    { m: '<rect x="9" y="24" width="13.334" height="20" rx="1.667"/>', g: L(8.999, 24, 17.17, 43.365, [[0, '#F9E589'], [1, '#F6D751']]), z: 2 },
+  ] },
+  { sel: '.pbi-mob__mark', b: 1.0, d: 1.2, step: 2.4, pieces: [
+    { m: '<path d="M31.993 19H43.1a1.9 1.9 0 0 1 1.9 1.9v10.117A6.983 6.983 0 0 1 38.017 38h-.033A6.983 6.983 0 0 1 31 31.017V19.993a.993.993 0 0 1 .993-.993z"/><circle cx="39.5" cy="12.5" r="4.5"/>', g: solid('#5059c9'), z: 0 },
+    { m: '<circle cx="25.5" cy="10.5" r="6.5"/><path d="M34.167 19H15.833A1.88 1.88 0 0 0 14 20.923v11.539A11.279 11.279 0 0 0 25 44a11.279 11.279 0 0 0 11-11.538V20.923A1.88 1.88 0 0 0 34.167 19z"/>', g: solid('#7b83eb'), z: 1 },
+    { m: '<rect x="2" y="13" width="22" height="22" rx="1.833"/>', g: L(5.822, 11.568, 20.178, 36.432, [[0, '#5a62c3'], [0.5, '#4d55bd'], [1, '#3940ab']]), z: 2 },
+    { m: '<path d="M17.824 19.978h-3.665v9.98h-2.335v-9.98H8.176v-1.936h9.648z"/>', g: solid('#ffffff'), z: 2, onTop: true, b: 0.32, d: 0.3 },
+  ] },
+  { sel: '.pbi-base__mark', b: 0.75, d: 1.1, step: 1.9, pieces: [
+    { m: '<path d="m5.64 31.6-.586 2.144c-.218.685-.524 1.693-.689 2.59a5.63 5.63 0 0 0 4.638 7.588c.792.114 1.688.108 2.692-.04l4.613-.636a2.92 2.92 0 0 0 2.421-2.127l3.175-11.662L5.64 31.599Z"/>',
+      g: L(12.953, 44.001, 12.953, 29.457, [[0.056, '#2AAC94'], [0.155, '#239C87'], [0.372, '#177E71'], [0.588, '#0E6961'], [0.799, '#095D57'], [1, '#085954']]), z: 0 },
+    { m: '<path d="M10.14 32.152c-4.863.753-5.861 4.423-5.861 4.423l4.656-17.11 24.333-3.292-3.318 12.052a1.71 1.71 0 0 1-1.388 1.244l-.136.022-18.423 2.684z"/>',
+      g: L(31.331, 33.448, 17.286, 18.173, [[0.042, '#ABE88E'], [0.549, '#2AAA92'], [0.906, '#117865']]), z: 1 },
+    { m: '<path d="m12.899 21.235 26.938-3.98a1.6 1.6 0 0 0 1.323-1.17l2.78-10.06a1.595 1.595 0 0 0-1.74-2.012L16.498 7.81a7.19 7.19 0 0 0-5.777 5.193L7.013 26.438c.744-2.717 1.202-4.355 5.886-5.203"/>',
+      g: L(7.013, 10.247, 39.06, 25.128, [[0, '#6AD6F9'], [0.23, '#60E9D0'], [0.651, '#6DE9BB'], [0.994, '#ABE88E']]), z: 2 },
+  ] },
+];
+const loader = new SVGLoader();
+const shapesOf = m => loader.parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${m}</svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
+const colorize = (geo, g) => {
+  const st = g.stops.map(([o, c]) => [o, new THREE.Color().setStyle(c)]);
+  const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  const dx = g.x2 - g.x1, dy = g.y2 - g.y1, dd = dx * dx + dy * dy || 1;
+  for (let i = 0; i < p.count; i++) {
+    let t = ((p.getX(i) - g.x1) * dx + (p.getY(i) - g.y1) * dy) / dd;
+    t = Math.min(st[st.length - 1][0], Math.max(st[0][0], t));
+    let k = 0; while (k < st.length - 2 && t > st[k + 1][0]) k++;
+    const [o0, c0] = st[k], [o1, c1] = st[k + 1];
+    c.copy(c0).lerp(c1, o1 > o0 ? (t - o0) / (o1 - o0) : 0);
+    col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+};
+function piece(pc, ic) {
+  const b = pc.b ?? ic.b, d = pc.d ?? ic.d;
+  let geo = new THREE.ExtrudeGeometry(shapesOf(pc.m), {
+    depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 10, curveSegments: 28,
+  });
+  geo.deleteAttribute('normal'); geo.deleteAttribute('uv');
+  geo = mergeVertices(geo, 1e-4);
+  colorize(geo, pc.g);
+  geo.computeVertexNormals();
+  geo.rotateX(Math.PI);
+  const top = Math.max(...ic.pieces.map(q => q.z)), mid = (ic.step * top + ic.d + 2 * ic.b) / 2;
+  const back = pc.onTop ? ic.step * pc.z + ic.d + 2 * ic.b - b * 0.6 : ic.step * pc.z;
+  geo.translate(-24, 24, back + d + b - mid);
+  return geo;
+}
+function make(ic) {
+  const svg = document.querySelector(ic.sel); if (!svg) return null;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { return null; }
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const cv = renderer.domElement;
+  cv.setAttribute('class', svg.getAttribute('class') + ' ico3d');
+  cv.setAttribute('aria-hidden', 'true');
+  cv.width = cv.height = 200;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  pmrem.dispose();
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(-0.55, 0.85, 1).multiplyScalar(60);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 160 });
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.04; key.shadow.radius = 4;
+  scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x2a1a12, 0.35));
+  const matFor = () => {
+    const u = { uGlow: { value: 0.14 }, uTint: { value: new THREE.Color(1, 1, 1) }, uMix: { value: 1 }, uFlash: { value: 0 } };
+    const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.8, envMapIntensity: 0.7 });
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, u);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uGlow;\nuniform vec3 uTint;\nuniform float uMix;\nuniform float uFlash;')
+        .replace('#include <color_fragment>', 'vec3 cMix = mix(uTint, vColor, uMix);\ndiffuseColor.rgb *= cMix;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += cMix * (uGlow + uFlash);');
+    };
+    m.userData.u = u;
+    return m;
+  };
+  const grp = new THREE.Group(), parts = [];
+  for (const pc of ic.pieces) {
+    const g = piece(pc, ic);
+    g.computeBoundingBox();
+    const home = g.boundingBox.getCenter(new THREE.Vector3());
+    g.translate(-home.x, -home.y, -home.z);
+    const m = new THREE.Mesh(g, matFor());
+    m.position.copy(home);
+    m.castShadow = m.receiveShadow = true;
+    grp.add(m); parts.push({ m, home });
+  }
+  scene.add(grp);
+  const cam = new THREE.PerspectiveCamera(24, 1, 10, 400);
+  cam.position.set(0, 0, 27 / Math.tan(THREE.MathUtils.degToRad(12)));
+  cam.lookAt(0, 0, 0);
+  svg.after(cv);
+  const o = { cv, renderer, scene, cam, grp, on: false };
+  o.size = () => {
+    const w = Math.round(cv.clientWidth) || 1;
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    renderer.setSize(w, w, false);
+  };
+  o.draw = () => {
+    const r = cv.getBoundingClientRect();
+    const p = still.matches ? 0.5 : Math.min(1, Math.max(0, 1 - (r.top + r.height / 2) / innerHeight));
+    grp.rotation.set(0.14 - 0.12 * (p - 0.5), -0.28 + 0.4 * (p - 0.5), 0);
+    const R = window.ribbon, La = R && R.arrive[ic.sel];
+    const a = (R && R.active && !R.still && wide.matches && La != null) ? clamp01((0.9 - (r.top + r.height / 2) / innerHeight) / 0.28) : 1;
+    const tint = (R && R.tint[ic.sel]) || [1, 1, 1], n = parts.length;
+    parts.forEach(({ m, home }, k) => {
+      const s0 = k / n * 0.45, q = clamp01((a - s0) / 0.55), e = 1 - (1 - q) ** 3, back = 1 - e;
+      m.visible = q > 0.001;
+      m.scale.setScalar(Math.max(1e-4, backOut(q)));
+      m.position.set(home.x + back * 22, home.y + back * 16, home.z - back * 10);
+      m.rotation.set(back * 0.6, back * -0.5, back * 0.9);
+      const u = m.material.userData.u;
+      u.uTint.value.fromArray(tint); u.uMix.value = smooth(0.35, 0.95, q); u.uFlash.value = 0.45 * Math.sin(Math.PI * q);
+    });
+    renderer.render(scene, cam);
+  };
+  o.size(); o.draw();
+  svg.style.display = 'none';
+  return o;
+}
+const list = ICONS.map(make).filter(Boolean);
+const io = new IntersectionObserver(es => es.forEach(e => { const o = list.find(x => x.cv === e.target); if (o) { o.on = e.isIntersecting; if (o.on) o.draw(); } }));
+list.forEach(o => io.observe(o.cv));
+let raf = 0;
+addEventListener('scroll', () => { if (window.ribbon && window.ribbon.active) return; if (!raf) raf = requestAnimationFrame(() => { raf = 0; list.forEach(o => o.on && o.draw()); }); }, { passive: true });
+addEventListener('ribbon:frame', () => list.forEach(o => o.on && o.draw()));
+dispatchEvent(new Event('ico3d:ready'));
+const ro = new ResizeObserver(() => list.forEach(o => { o.size(); o.draw(); }));
+list.forEach(o => ro.observe(o.cv));
+still.addEventListener('change', () => list.forEach(o => o.draw()));
 </script>
 </body>
 </html>
