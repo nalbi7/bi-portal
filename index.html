@@ -377,6 +377,9 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
   .pbi-wall{aspect-ratio:4 / 3}
   .pbi-meta .btn{flex:1 1 100%}
 }
+:root{ --ribbon-0:#FCE7B2; --ribbon-1:#F7C544; --ribbon-a:var(--accent); --ribbon-b:#EE7029; --ribbon-c:#E5502F; --ribbon-d:#B53A2D }
+.ribbon{position:fixed; inset:0; z-index:0; pointer-events:none; width:100%; height:100%; display:block}
+@media (max-width:899px){ .ribbon{display:none} }
 </style>
 </head>
 <body>
@@ -736,6 +739,215 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
     var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({top:0, behavior: still ? 'auto' : 'smooth'});
     if(e.detail===0){ var w=document.querySelector('.wm'); if(w) w.focus({preventScroll:true}); } }); })();
+</script>
+<script type="importmap">{ "imports": { "three": "./js/three/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from './js/three/RoomEnvironment.js';
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const wide = matchMedia('(min-width: 900px)');
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { renderer = null; }
+if (renderer && 'ResizeObserver' in window) {
+  const cv = renderer.domElement;
+  cv.className = 'ribbon'; cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  document.querySelectorAll('main > section > *').forEach(el => {
+    const cs = getComputedStyle(el);
+    if (cs.position === 'static') el.style.position = 'relative';
+    if (cs.zIndex === 'auto') el.style.zIndex = '1';
+  });
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  pmrem.dispose();
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(-0.55, 0.85, 1);
+  scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x2a1a12, 0.35));
+  const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -2000, 2000);
+  cam.position.z = 1000;
+  const mat = new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.72, metalness: 0,
+    clearcoat: 0.12, clearcoatRoughness: 0.8, envMapIntensity: 0.7,
+  });
+  const U = { uHead: { value: 0 }, uTaper: { value: 140 }, uGlow: { value: 0.14 } };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec3 aCenter;\nattribute float aL;\nuniform float uHead;\nuniform float uTaper;')
+      .replace('#include <begin_vertex>',
+        'float k = clamp((uHead - aL) / uTaper, 0.0, 1.0);\nk = sqrt(k * (2.0 - k));\nvec3 transformed = aCenter + (position - aCenter) * k;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uGlow;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor * uGlow;');
+  };
+  let mesh = null;
+  const col = n => { const c = new THREE.Color(); try { c.setStyle(getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#F2B33D'); } catch (e) { c.set(0xF2B33D); } return c; };
+  let STOPS = [];
+  const readColors = () => { STOPS = [[0, col('--ribbon-0')], [0.12, col('--ribbon-1')], [0.26, col('--ribbon-a')], [0.48, col('--ribbon-b')], [0.72, col('--ribbon-c')], [1, col('--ribbon-d')]]; };
+  const colorAt = (t, out) => {
+    for (let i = 0; i < STOPS.length - 1; i++) {
+      const [t0, c0] = STOPS[i], [t1, c1] = STOPS[i + 1];
+      if (t <= t1) return out.copy(c0).lerp(c1, (t - t0) / (t1 - t0));
+    }
+    return out.copy(STOPS[STOPS.length - 1][1]);
+  };
+  const box = (sel, text) => {
+    const e = document.querySelector(sel); if (!e) return null;
+    let b = e.getBoundingClientRect();
+    if (text) { const r = document.createRange(); r.selectNodeContents(e); b = r.getBoundingClientRect(); }
+    if (!b.width && !b.height) return null;
+    return { l: b.left + scrollX, t: b.top + scrollY, r: b.right + scrollX, b: b.bottom + scrollY, w: b.width, h: b.height };
+  };
+  const STEP = 5, RAD = 48;
+  let runMax = new Float32Array(0), total = 0, A = 60, PX = new Float32Array(0), PY = new Float32Array(0), sig = '';
+  function sample(pts) {
+    const dense = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      for (let k = i ? 1 : 0; k <= 64; k++) {
+        const t = k / 64, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+        dense.push(a * p1[0] + b * c1[0] + c * c2[0] + d * p2[0], a * p1[1] + b * c1[1] + c * c2[1] + d * p2[1]);
+      }
+    }
+    const n = dense.length / 2, acc = new Float64Array(n);
+    for (let i = 1; i < n; i++) acc[i] = acc[i - 1] + Math.hypot(dense[2 * i] - dense[2 * i - 2], dense[2 * i + 1] - dense[2 * i - 1]);
+    total = acc[n - 1];
+    const rings = Math.floor(total / STEP) + 1;
+    PX = new Float32Array(rings); PY = new Float32Array(rings);
+    for (let r = 0, j = 0; r < rings; r++) {
+      const L = r * STEP;
+      while (j < n - 2 && acc[j + 1] < L) j++;
+      const f = Math.min(1, (L - acc[j]) / ((acc[j + 1] - acc[j]) || 1));
+      PX[r] = dense[2 * j] + (dense[2 * j + 2] - dense[2 * j]) * f;
+      PY[r] = dense[2 * j + 1] + (dense[2 * j + 3] - dense[2 * j + 1]) * f;
+    }
+  }
+  function layout() {
+    if (!wide.matches) { draw(); return; }
+    const H = box('#pbi-h', true), Sh = box('.pbi-hero .pbi-sheet'), E = box('#ex-h', true),
+          W = box('.pbi-ex .pbi-panel:not([hidden]) .pbi-wall'), C = box('#cu-h', true);
+    if (!H || !Sh || !E || !W || !C) return;
+    const vw = document.documentElement.clientWidth;
+    const now = [H, Sh, E, W, C].map(b => [b.l, b.t, b.r, b.b].map(Math.round).join(',')).join('|') + '|' + vw;
+    if (now === sig && mesh) { resize(); return; }
+    sig = now;
+    A = Math.max(36, Math.min(78, W.l * 0.46));
+    sample([
+      [-200, H.t + 90],
+      [H.l + H.w * 0.45, H.t - 90],
+      [Sh.l + 140, Sh.t + 70],
+      [Sh.l + 380, Sh.b - 60],
+      [Sh.l + 200, Sh.b + 110],
+      [W.r + 60, E.t + 10],
+      [W.r + 50, W.t + 110],
+      [W.r - 280, W.t + 360],
+      [W.l - 58, W.b - 210],
+      [W.l - 50, W.b + 170],
+      [W.l + 380, W.b + 235],
+      [C.r + 220, C.t + C.h * 0.5],
+      [C.r + 560, C.t - 50],
+      [vw + 300, C.t - 110],
+    ]);
+    readColors();
+    build();
+    resize();
+  }
+  function build() {
+    const rings = PX.length, B = A * 0.34;
+    const pos = new Float32Array(rings * RAD * 3), nor = new Float32Array(rings * RAD * 3),
+          cen = new Float32Array(rings * RAD * 3), cl = new Float32Array(rings * RAD * 3), al = new Float32Array(rings * RAD);
+    runMax = new Float32Array(rings);
+    const c = new THREE.Color();
+    const tan = r => { const a = Math.max(0, r - 1), b = Math.min(rings - 1, r + 1);
+      const tx = PX[b] - PX[a], ty = -(PY[b] - PY[a]), n = Math.hypot(tx, ty) || 1; return [tx / n, ty / n]; };
+    const R = [];
+    for (let r = 0; r < rings; r++) {
+      const L = r * STEP;
+      const [tx, ty] = tan(r), [ax, ay] = tan(Math.max(0, r - 2)), [bx, by] = tan(Math.min(rings - 1, r + 2));
+      const turn = Math.acos(Math.max(-1, Math.min(1, ax * bx + ay * by)));
+      const rad = turn > 1e-4 ? 4 * STEP / turn : 1e9;
+      const th = 1.05 * Math.sin(L / 950 * Math.PI + 0.5);
+      const ext = Math.hypot(A * Math.cos(th), B * Math.sin(th));
+      R.push({ L, tx, ty, th, s: Math.min(1, 0.8 * rad / ext) });
+    }
+    const sm = R.map(x => x.s);
+    for (let pass = 0; pass < 2; pass++) {
+      const lo = sm.map((_, i) => Math.min(...sm.slice(Math.max(0, i - 6), i + 7)));
+      for (let i = 0; i < sm.length; i++) { let a = 0, n = 0; for (let j = Math.max(0, i - 8); j <= Math.min(sm.length - 1, i + 8); j++) { a += lo[j]; n++; } sm[i] = a / n; }
+    }
+    let m = -Infinity;
+    for (let r = 0; r < rings; r++) {
+      const { L, tx, ty, th } = R[r], sc = sm[r];
+      const nx = -ty, ny = tx, ct = Math.cos(th), st = Math.sin(th);
+      const zc = 90 * Math.sin(L / 1400 * Math.PI), cx = PX[r], cy = -PY[r];
+      colorAt(L / total, c);
+      for (let j = 0; j < RAD; j++) {
+        const f = j / RAD * Math.PI * 2, cf = Math.cos(f), sf = Math.sin(f);
+        const u = A * cf, v = B * sf;
+        let gu = cf / A, gv = sf / B; const gn = Math.hypot(gu, gv); gu /= gn; gv /= gn;
+        const ru = (u * ct - v * st) * sc, rv = u * st + v * ct;
+        let su = (gu * ct - gv * st) / sc, sv = gu * st + gv * ct; const sn = Math.hypot(su, sv); su /= sn; sv /= sn;
+        const k = (r * RAD + j) * 3;
+        pos[k] = cx + nx * ru; pos[k + 1] = cy + ny * ru; pos[k + 2] = zc + rv;
+        nor[k] = nx * su; nor[k + 1] = ny * su; nor[k + 2] = sv;
+        cen[k] = cx; cen[k + 1] = cy; cen[k + 2] = zc;
+        cl[k] = c.r; cl[k + 1] = c.g; cl[k + 2] = c.b;
+        al[r * RAD + j] = L;
+      }
+      m = Math.max(m, PY[r]); runMax[r] = m;
+    }
+    const idx = new Uint32Array((rings - 1) * RAD * 6);
+    for (let r = 0, q = 0; r < rings - 1; r++) for (let j = 0; j < RAD; j++) {
+      const a = r * RAD + j, b = r * RAD + (j + 1) % RAD, c2 = a + RAD, d2 = b + RAD;
+      idx[q++] = a; idx[q++] = b; idx[q++] = c2; idx[q++] = b; idx[q++] = d2; idx[q++] = c2;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setAttribute('aCenter', new THREE.BufferAttribute(cen, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(cl, 3));
+    g.setAttribute('aL', new THREE.BufferAttribute(al, 1));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    if (mesh) { mesh.geometry.dispose(); scene.remove(mesh); }
+    mesh = new THREE.Mesh(g, mat);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+  }
+  function resize() {
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    renderer.setSize(innerWidth, innerHeight, false);
+    cam.left = 0; cam.right = innerWidth; cam.top = 0; cam.bottom = -innerHeight;
+    cam.updateProjectionMatrix();
+    draw();
+  }
+  function headAt(y) {
+    let lo = 0, hi = runMax.length - 1, ans = 0;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (runMax[mid] <= y) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+    return ans * STEP;
+  }
+  let raf = 0;
+  function draw() {
+    raf = 0;
+    if (!mesh || !wide.matches) { renderer.clear(); return; }
+    U.uHead.value = still.matches ? total + U.uTaper.value : headAt(scrollY + innerHeight * 0.72) + U.uTaper.value * 0.6;
+    cam.position.x = scrollX; cam.position.y = -scrollY;
+    renderer.render(scene, cam);
+  }
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+  addEventListener('resize', resize);
+  let lt = 0; const later = () => { clearTimeout(lt); lt = setTimeout(layout, 120); };
+  new ResizeObserver(later).observe(document.body);
+  addEventListener('load', later);
+  still.addEventListener('change', draw);
+  wide.addEventListener('change', layout);
+  layout();
+}
 </script>
 </body>
 </html>
