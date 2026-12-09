@@ -774,13 +774,14 @@ if (renderer && 'ResizeObserver' in window) {
     vertexColors: true, roughness: 0.72, metalness: 0,
     clearcoat: 0.12, clearcoatRoughness: 0.8, envMapIntensity: 0.7,
   });
-  const U = { uHead: { value: 0 }, uTaper: { value: 140 }, uGlow: { value: 0.14 } };
+  const U = { uHead: { value: 0 }, uTaper: { value: 140 }, uGlow: { value: 0.14 }, uEnd: { value: 1e9 }, uSink: { value: 0 } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aCenter;\nattribute float aL;\nuniform float uHead;\nuniform float uTaper;')
+      .replace('#include <common>', '#include <common>\nattribute vec3 aCenter;\nattribute float aL;\nuniform float uHead;\nuniform float uTaper;\nuniform float uEnd;\nuniform float uSink;')
       .replace('#include <begin_vertex>',
-        'float k = clamp((uHead - aL) / uTaper, 0.0, 1.0);\nk = sqrt(k * (2.0 - k));\nvec3 transformed = aCenter + (position - aCenter) * k;');
+        'float k = clamp((uHead - aL) / uTaper, 0.0, 1.0);\nk = sqrt(k * (2.0 - k));\n' +
+        'k *= 1.0 - (0.5 + 0.5 * uSink) * smoothstep(uEnd - 260.0 - 240.0 * uSink, uEnd, aL);\nvec3 transformed = aCenter + (position - aCenter) * k;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uGlow;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor * uGlow;');
@@ -812,7 +813,7 @@ if (renderer && 'ResizeObserver' in window) {
   };
   const STEP = 5, RAD = 48;
   let runMax = new Float32Array(0), total = 0, A = 60, PX = new Float32Array(0), PY = new Float32Array(0), sig = '', KL = [];
-  const R2 = window.ribbon = { active: false, head: 0, total: 0, arrive: {}, tint: {} };
+  const R2 = window.ribbon = { active: false, head: 0, total: 0, arrive: {}, tint: {}, end: false, t0: 0 };
   const MARKS = ['.pbi-ba__mark', '.pbi-mob__mark', '.pbi-base__mark'];
   function sample(pts) {
     const dense = [];
@@ -898,6 +899,7 @@ if (renderer && 'ResizeObserver' in window) {
       const tc = new THREE.Color();
       for (const [k, L] of Object.entries(R2.arrive)) { colorAtL(L, tc); R2.tint[k] = [tc.r, tc.g, tc.b]; }
     } else STOPS.push([total + 1, STOPS[STOPS.length - 1][1]]);
+    R2.end = !!two; U.uEnd.value = two ? total : 1e9;
     build();
     resize();
   }
@@ -974,11 +976,18 @@ if (renderer && 'ResizeObserver' in window) {
     while (lo <= hi) { const mid = (lo + hi) >> 1; if (runMax[mid] <= y) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
     return ans * STEP;
   }
-  let raf = 0;
+  let raf = 0, sinkRaf = 0;
+  function sinkTick() { sinkRaf = 0; if (!R2.t0) return; draw(); if (performance.now() - R2.t0 < 1500) sinkRaf = requestAnimationFrame(sinkTick); }
   function draw() {
     raf = 0;
     if (!mesh || !wide.matches) { renderer.clear(); R2.active = false; dispatchEvent(new Event('ribbon:frame')); return; }
-    U.uHead.value = still.matches ? total + U.uTaper.value : headAt(scrollY + innerHeight * 0.72) + U.uTaper.value * 0.6;
+    const hd = still.matches ? total : headAt(scrollY + innerHeight * 0.72);
+    U.uHead.value = still.matches ? total + U.uTaper.value : hd + U.uTaper.value * 0.6;
+    if (R2.end && !still.matches) {
+      if (hd >= (PX.length - 2) * STEP) { if (!R2.t0) { R2.t0 = performance.now(); if (!sinkRaf) sinkRaf = requestAnimationFrame(sinkTick); } }
+      else if (hd < total - 120) R2.t0 = 0;
+    } else R2.t0 = 0;
+    U.uSink.value = R2.t0 ? 1 - (1 - Math.min(1, (performance.now() - R2.t0) / 450)) ** 3 : 0;
     R2.active = true; R2.head = U.uHead.value; R2.total = total; R2.still = still.matches;
     dispatchEvent(new Event('ribbon:frame'));
     cam.position.x = scrollX; cam.position.y = -scrollY;
@@ -1019,13 +1028,13 @@ const ICONS = [
     { m: '<rect x="17.333" y="14" width="13.334" height="30" rx="1.667"/>', g: L(17.333, 14, 32.119, 42.677, [[0, '#F6D751'], [1, '#E6AD10']]), z: 1 },
     { m: '<rect x="9" y="24" width="13.334" height="20" rx="1.667"/>', g: L(8.999, 24, 17.17, 43.365, [[0, '#F9E589'], [1, '#F6D751']]), z: 2 },
   ] },
-  { sel: '.pbi-mob__mark', b: 1.0, d: 1.2, step: 2.4, pieces: [
+  { sel: '.pbi-mob__mark', b: 1.0, d: 1.2, step: 3.3, pieces: [
     { m: '<path d="M31.993 19H43.1a1.9 1.9 0 0 1 1.9 1.9v10.117A6.983 6.983 0 0 1 38.017 38h-.033A6.983 6.983 0 0 1 31 31.017V19.993a.993.993 0 0 1 .993-.993z"/><circle cx="39.5" cy="12.5" r="4.5"/>', g: solid('#5059c9'), z: 0 },
     { m: '<circle cx="25.5" cy="10.5" r="6.5"/><path d="M34.167 19H15.833A1.88 1.88 0 0 0 14 20.923v11.539A11.279 11.279 0 0 0 25 44a11.279 11.279 0 0 0 11-11.538V20.923A1.88 1.88 0 0 0 34.167 19z"/>', g: solid('#7b83eb'), z: 1 },
     { m: '<rect x="2" y="13" width="22" height="22" rx="1.833"/>', g: L(5.822, 11.568, 20.178, 36.432, [[0, '#5a62c3'], [0.5, '#4d55bd'], [1, '#3940ab']]), z: 2 },
     { m: '<path d="M17.824 19.978h-3.665v9.98h-2.335v-9.98H8.176v-1.936h9.648z"/>', g: solid('#ffffff'), z: 2, onTop: true, b: 0.32, d: 0.3 },
   ] },
-  { sel: '.pbi-base__mark', b: 0.75, d: 1.1, step: 1.9, pieces: [
+  { sel: '.pbi-base__mark', b: 0.75, d: 1.1, step: 2.75, win: [0.98, 0.22], sink: true, pieces: [
     { m: '<path d="m5.64 31.6-.586 2.144c-.218.685-.524 1.693-.689 2.59a5.63 5.63 0 0 0 4.638 7.588c.792.114 1.688.108 2.692-.04l4.613-.636a2.92 2.92 0 0 0 2.421-2.127l3.175-11.662L5.64 31.599Z"/>',
       g: L(12.953, 44.001, 12.953, 29.457, [[0.056, '#2AAC94'], [0.155, '#239C87'], [0.372, '#177E71'], [0.588, '#0E6961'], [0.799, '#095D57'], [1, '#085954']]), z: 0 },
     { m: '<path d="M10.14 32.152c-4.863.753-5.861 4.423-5.861 4.423l4.656-17.11 24.333-3.292-3.318 12.052a1.71 1.71 0 0 1-1.388 1.244l-.136.022-18.423 2.684z"/>',
@@ -1035,7 +1044,42 @@ const ICONS = [
   ] },
 ];
 const loader = new SVGLoader();
-const shapesOf = m => loader.parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${m}</svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
+const tidy = (pts, b, trim) => {
+  let p = [];
+  for (const v of pts) if (!p.length || p[p.length - 1].distanceTo(v) > 0.1) p.push(v.clone());
+  while (p.length > 3 && p[0].distanceTo(p[p.length - 1]) <= 0.1) p.pop();
+  for (let hit = true; hit && p.length > 3;) {
+    hit = false;
+    for (let i = 0, n = p.length; i < n; i++) {
+      const a = p[(i - 1 + n) % n], c = p[(i + 1) % n], la = a.distanceTo(p[i]), lc = c.distanceTo(p[i]);
+      if (Math.min(la, lc) < 0.5 && a.clone().sub(p[i]).dot(c.clone().sub(p[i])) / (la * lc) > 0.8) { p.splice(i, 1); hit = true; break; }
+    }
+  }
+  const q = [];
+  for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length], n = Math.max(1, Math.ceil(a.distanceTo(c) / 0.3)); for (let k = 0; k < n; k++) q.push(a.clone().lerp(c, k / n)); }
+  p = q;
+  const dirs = (i, n) => [p[(i - 1 + n) % n].clone().sub(p[i]).normalize(), p[(i + 1) % n].clone().sub(p[i]).normalize()];
+  for (let guard = 0; trim && guard < 6; guard++) {
+    const n = p.length; let cut = -1;
+    for (let i = 0; i < n; i++) { const [u, v] = dirs(i, n); if (u.dot(v) > 0.8) { cut = i; break; } }
+    if (cut < 0) break;
+    let k = 1; while (k < n / 3 && p[(cut - k + n) % n].distanceTo(p[(cut + k) % n]) < 3.2 * b) k++;
+    const s0 = (cut + k) % n, r = p.slice(s0).concat(p.slice(0, s0));
+    const A0 = r[n - 2 * k], B0 = r[0], m = A0.clone().add(B0).multiplyScalar(0.5), e1 = A0.clone().sub(m);
+    const tip = p[cut].clone().sub(m).normalize().multiplyScalar(e1.length());
+    const arc = []; for (let j = 1; j < 12; j++) { const th = j / 12 * Math.PI; arc.push(m.clone().addScaledVector(e1, Math.cos(th)).addScaledVector(tip, Math.sin(th))); }
+    p = r.slice(0, n - 2 * k + 1).concat(arc);
+  }
+  for (let it = 0; it < 10; it++) {
+    const n = p.length, nx = p.map(v => v.clone());
+    for (let i = 0; i < n; i++) { const [u, v] = dirs(i, n); if (u.dot(v) > -0.97) nx[i] = p[(i - 1 + n) % n].clone().add(p[(i + 1) % n]).multiplyScalar(0.25).addScaledVector(p[i], 0.5); }
+    p = nx;
+  }
+  return p;
+};
+const shapesOf = (m, b) => loader.parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${m}</svg>`).paths
+  .flatMap(p => SVGLoader.createShapes(p))
+  .map(sh => { const { shape, holes } = sh.extractPoints(28), o = new THREE.Shape(tidy(shape, b, true)); o.holes = holes.map(h => new THREE.Path(tidy(h, b, false))); return o; });
 const colorize = (geo, g) => {
   const st = g.stops.map(([o, c]) => [o, new THREE.Color().setStyle(c)]);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -1052,13 +1096,17 @@ const colorize = (geo, g) => {
 };
 function piece(pc, ic) {
   const b = pc.b ?? ic.b, d = pc.d ?? ic.d;
-  let geo = new THREE.ExtrudeGeometry(shapesOf(pc.m), {
+  let geo = new THREE.ExtrudeGeometry(shapesOf(pc.m, b), {
     depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 10, curveSegments: 28,
   });
   geo.deleteAttribute('normal'); geo.deleteAttribute('uv');
   geo = mergeVertices(geo, 1e-4);
   colorize(geo, pc.g);
   geo.computeVertexNormals();
+  {
+    const P = geo.attributes.position, N = geo.attributes.normal, zf = d + b, zb = -b;
+    for (let i = 0; i < P.count; i++) { const z = P.getZ(i); if (Math.abs(z - zf) < 1e-4) N.setXYZ(i, 0, 0, 1); else if (Math.abs(z - zb) < 1e-4) N.setXYZ(i, 0, 0, -1); }
+  }
   geo.rotateX(Math.PI);
   const top = Math.max(...ic.pieces.map(q => q.z)), mid = (ic.step * top + ic.d + 2 * ic.b) / 2;
   const back = pc.onTop ? ic.step * pc.z + ic.d + 2 * ic.b - b * 0.6 : ic.step * pc.z;
@@ -1130,8 +1178,14 @@ function make(ic) {
     const p = still.matches ? 0.5 : Math.min(1, Math.max(0, 1 - (r.top + r.height / 2) / innerHeight));
     grp.rotation.set(0.14 - 0.12 * (p - 0.5), -0.28 + 0.4 * (p - 0.5), 0);
     const R = window.ribbon, La = R && R.arrive[ic.sel];
-    const a = (R && R.active && !R.still && wide.matches && La != null) ? clamp01((0.9 - (r.top + r.height / 2) / innerHeight) / 0.28) : 1;
+    const [w0, w1] = ic.win || [0.9, 0.28];
+    const a = (R && R.active && !R.still && wide.matches && La != null) ? clamp01((w0 - (r.top + r.height / 2) / innerHeight) / w1) : 1;
     const tint = (R && R.tint[ic.sel]) || [1, 1, 1], n = parts.length;
+    let kick = 0, glow = 0;
+    if (ic.sink && R && R.active && R.t0) { const t = (performance.now() - R.t0) / 1000 - 0.1; if (t > 0) { kick = Math.exp(-4.5 * t) * Math.sin(2 * Math.PI * 1.7 * t); glow = 0.5 * Math.exp(-5 * t); } }
+    grp.position.set(-1.1 * kick, -0.9 * kick, -6 * kick);
+    grp.scale.setScalar(1 - 0.07 * kick);
+    grp.rotation.x -= 0.12 * kick; grp.rotation.y += 0.18 * kick;
     parts.forEach(({ m, home }, k) => {
       const s0 = k / n * 0.45, q = clamp01((a - s0) / 0.55), e = 1 - (1 - q) ** 3, back = 1 - e;
       m.visible = q > 0.001;
@@ -1139,11 +1193,12 @@ function make(ic) {
       m.position.set(home.x + back * 22, home.y + back * 16, home.z - back * 10);
       m.rotation.set(back * 0.6, back * -0.5, back * 0.9);
       const u = m.material.userData.u;
-      u.uTint.value.fromArray(tint); u.uMix.value = smooth(0.35, 0.95, q); u.uFlash.value = 0.45 * Math.sin(Math.PI * q);
+      u.uTint.value.fromArray(tint); u.uMix.value = smooth(0.35, 0.95, q); u.uFlash.value = 0.45 * Math.sin(Math.PI * q) + glow;
     });
     renderer.render(scene, cam);
   };
   o.size(); o.draw();
+  if ('ResizeObserver' in window) new ResizeObserver(() => { o.size(); o.draw(); }).observe(cv);
   svg.style.display = 'none';
   return o;
 }
