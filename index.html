@@ -688,15 +688,18 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
     var now=performance.now(), dir=Math.sign(e.deltaY), flip=dir!==dir0;
     if(now-at > GAP || flip) mode='none';
     at=now; dir0=dir;
+    if(mode==='out') return;
+    if(!e.cancelable){ mode = mode==='taking' ? 'out' : 'native'; return; }
     var px=Math.min(3*TICK, Math.abs(e.deltaY) * (e.deltaMode===1 ? 33 : e.deltaMode===2 ? window.innerHeight : 1));
     if(mode!=='taking'){ var k=pick(dir); if(k<0){ mode='native'; return; }
       e.preventDefault();
-      if(mode==='none' && (flip || now-last >= MIN)) go(k);
-      else if(mode==='native' || k!==idx) idx=k-dir;
+      if(mode==='native' || flip || now-last >= MIN) go(k);
+      else if(k!==idx) idx=k-dir;
       mode='taking'; acc=px; steps=1; return; }
     e.preventDefault(); acc+=px;
     if(acc >= (HOLD + EVERY*steps) * TICK){ steps++; var nk=idx+dir;
-      if(nk<0 || nk>=shots.length){ mode='native'; return; } go(nk); } }, {passive:false}); })();
+      if(nk>=0 && nk<shots.length && dir*(cy(nk)-window.scrollY) < 4) nk=pick(dir);
+      if(nk<0 || nk>=shots.length){ mode='out'; return; } go(nk); } }, {passive:false}); })();
 (function(){ var c=document.querySelector('.pbi-cmp'); if(!c) return; var r=c.querySelector('.pbi-cmp__range');
   function set(){ c.style.setProperty('--pos', r.value + '%'); r.setAttribute('aria-valuetext', '쓰던 보고서 ' + r.value + '%'); }
   r.addEventListener('input', set); set(); })();
