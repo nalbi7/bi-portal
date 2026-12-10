@@ -1231,7 +1231,19 @@ function make(ic) {
     grp.rotation.set(0.14 - 0.12 * (p - 0.5), -0.28 + 0.4 * (p - 0.5), 0);
     const R = window.ribbon, La = R && R.arrive[ic.sel];
     const [w0, w1] = ic.win || [0.9, 0.28];
-    const a = (R && R.active && !R.still && wide.matches && La != null) ? clamp01((w0 - (r.top + r.height / 2) / innerHeight) / w1) : 1;
+    const live = R && R.active && !R.still && wide.matches && La != null;
+    let a = 1;
+    if (live) {
+      const sa = clamp01((w0 - (r.top + r.height / 2) / innerHeight) / w1);
+      if (o.tgt == null) { o.tgt = sa >= 0.5 ? 1 : 0; o.A = o.A0 = o.tgt; o.t0 = 0; }
+      const want = sa >= 0.56 ? 1 : sa <= 0.44 ? 0 : o.tgt;
+      if (want !== o.tgt) { o.A0 = o.A; o.tgt = want; o.t0 = performance.now(); }
+      const dur = (o.tgt ? 900 : 700) * Math.max(0.15, Math.abs(o.tgt - o.A0));
+      const k = o.t0 ? clamp01((performance.now() - o.t0) / dur) : 1;
+      o.A = o.A0 + (o.tgt - o.A0) * k;
+      a = o.A;
+      if (k < 1 && !o.loop) { o.loop = true; requestAnimationFrame(() => { o.loop = false; o.draw(); }); }
+    } else { o.tgt = null; }
     const tint = (R && R.tint[ic.sel]) || [1, 1, 1], n = parts.length;
     let kick = 0, glow = 0;
     const now = performance.now(), wave = t => Math.exp(-4.5 * t) * Math.sin(2 * Math.PI * 1.7 * t);
