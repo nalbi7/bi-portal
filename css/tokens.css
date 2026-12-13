@@ -118,7 +118,7 @@ a{color:inherit}
   font-size:12.5px; font-weight:600; vertical-align:middle}
 
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-property:opacity, color, background-color, border-color, box-shadow, visibility !important;
+  :root:not([data-motion="full"]), :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after{transition-property:opacity, color, background-color, border-color, box-shadow, visibility !important;
     transition-duration:.15s !important; transition-delay:0s !important;
     animation-duration:.01ms !important; animation-iteration-count:1 !important}
 }

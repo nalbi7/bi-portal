@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-motion="full">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -78,7 +78,7 @@ a{color:inherit}
 .pbi-hero .pbi-sheet{width:max(calc(100% + var(--sp-9)), 640px); aspect-ratio:1280 / 842; border-radius:var(--r-sheet) 0 0 var(--r-sheet)}
 .pbi-hero__stage figcaption{margin-top:var(--sp-4); padding-right:var(--side); font-size:var(--text-tag); color:var(--muted)}
 .pbi-hero__stage figcaption b{color:var(--text); font-weight:650}
-@media (prefers-reduced-motion:no-preference){
+@media all{
   .pbi-hero .pbi-sheet{animation:pbi-in .9s var(--ease-out) .12s both}
   @keyframes pbi-in{from{opacity:0; transform:translateX(40px)}}
 }
@@ -107,7 +107,7 @@ a.pbi-wall:has(.pbi-sheet[data-tall]){aspect-ratio:16 / 10; max-height:calc(100s
 a.pbi-wall:hover{scale:1.015; box-shadow:var(--shadow-float)}
 a.pbi-wall:active{scale:.995}
 a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; border-radius:var(--r-wall)}
-@media (prefers-reduced-motion:no-preference){ a.pbi-wall{transition:scale .3s var(--ease-out), box-shadow .3s var(--ease-out)} }
+a.pbi-wall{transition:scale .3s var(--ease-out), box-shadow .3s var(--ease-out)}
 .pbi-ex__view{position:relative; container-type:inline-size; touch-action:pan-y}
 .pbi-ex__nav{position:absolute; top:28.125cqw; z-index:1; display:grid; place-items:center; width:var(--tap); height:64px; padding:0; border:0; border-radius:8px;
   background:none; color:var(--bg); cursor:pointer; translate:0 -50%; opacity:.7; filter:drop-shadow(0 0 3px var(--text))}
@@ -116,8 +116,8 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 .pbi-ex__nav:hover{opacity:1; scale:1.12}
 .pbi-ex__nav:active{scale:.94}
 @media (min-width:1320px){ .pbi-ex__nav--prev{left:-56px} .pbi-ex__nav--next{right:-56px} .pbi-ex__nav{color:var(--muted); opacity:1; filter:none} .pbi-ex__nav:hover{color:var(--text)} }
-@media (prefers-reduced-motion:no-preference){ .pbi-ex__nav{transition:scale .2s var(--ease-out), color .2s var(--ease-out), opacity .2s var(--ease-out)} }
-@media (prefers-reduced-motion:no-preference){
+.pbi-ex__nav{transition:scale .2s var(--ease-out), color .2s var(--ease-out), opacity .2s var(--ease-out)}
+@media all{
   .pbi-panel:not([hidden]) .pbi-sheet{animation:pbi-up .5s var(--ease-out) both}
   @keyframes pbi-up{from{opacity:0; transform:translateY(16px)}}
 }
@@ -142,7 +142,6 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 .pbi-cu.is-live .pbi-shot h3{color:var(--muted); transition:color .4s var(--ease-out)}
 .pbi-cu.is-live .pbi-shot.is-on .pbi-sheet{opacity:1}
 .pbi-cu.is-live .pbi-shot.is-on h3{color:var(--text)}
-@media (prefers-reduced-motion:reduce){ .pbi-cu.is-live .pbi-shot .pbi-sheet, .pbi-cu.is-live .pbi-shot h3{transition:none} }
 .pbi-ba{padding-block:var(--sp-10)}
 .pbi-ba__head{display:grid; gap:var(--sp-4)}
 .pbi-ba__top{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-8); margin-bottom:var(--sp-7)}
@@ -225,7 +224,7 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 .pbi-top.is-on{opacity:1; visibility:visible; translate:0 0}
 .pbi-top:hover{background:var(--line-2)}
 .pbi-top:active{scale:.96}
-@media (prefers-reduced-motion:no-preference){ .pbi-top{transition:opacity .25s var(--ease-out), translate .25s var(--ease-out), visibility .25s, background-color .2s var(--ease-out), scale .15s var(--ease-out)} }
+.pbi-top{transition:opacity .25s var(--ease-out), translate .25s var(--ease-out), visibility .25s, background-color .2s var(--ease-out), scale .15s var(--ease-out)}
 @media (max-width:960px){
   .pbi-close__band{grid-template-columns:1fr; row-gap:var(--sp-7); padding:var(--sp-7) 0 0 var(--sp-6)}
   .pbi-close__text{padding:0 var(--sp-6) 0 0}
@@ -282,7 +281,6 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 .pbi-live__list b{font-size:15px; font-weight:650}
 .pbi-live__list span{font-size:var(--text-tag); color:var(--muted)}
 .pbi-live__list button[aria-current="true"] b{color:var(--accent)}
-@media (prefers-reduced-motion:reduce){ .pbi-live__pick svg{transition:none} }
 .pbi-live__acts{display:flex; align-items:center; gap:var(--sp-2)}
 .pbi-live__x{display:grid; place-items:center; width:var(--tap); height:var(--tap); border:0; border-radius:var(--r-btn); background:transparent; color:var(--text); cursor:pointer;
   transition:background-color .15s var(--ease-out)}
@@ -292,7 +290,7 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 .pbi-live__msg{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:var(--sp-3); margin:0; padding:var(--sp-6);
   text-align:center; color:var(--muted); font-size:15px}
 .pbi-live__msg span:last-child{max-width:40ch}
-@media (prefers-reduced-motion:no-preference){
+@media all{
   .pbi-live[open]{animation:pbi-pop .22s var(--ease-out)}
   .pbi-live[open]::backdrop{animation:pbi-fade .2s var(--ease-out)}
   @keyframes pbi-pop{from{opacity:0; transform:translateY(8px) scale(.985)}}
@@ -344,7 +342,7 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
   .pbi-ev__cta{flex-direction:column; align-items:stretch; gap:var(--sp-3); padding:var(--sp-4) var(--sp-5)}
   .pbi-ev__facts b{font-size:15px}
 }
-@media (prefers-reduced-motion:no-preference){
+@media all{
   .pbi-ev[open]{animation:pbi-pop .22s var(--ease-out)}
   .pbi-ev[open]::backdrop{animation:pbi-fade .2s var(--ease-out)}
 }
@@ -381,7 +379,6 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
 .ribbon{position:fixed; inset:0; z-index:0; pointer-events:none; width:100%; height:100%; display:block}
 .ribbon{opacity:0; transition:opacity 1s ease-in-out}
 .ribbon.is-on{opacity:1}
-@media (prefers-reduced-motion:reduce){ .ribbon{transition:none} }
 @media (max-width:899px){ .ribbon{display:none} }
 </style>
 </head>
@@ -645,8 +642,7 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
   function show(t){ if(list.scrollWidth <= list.clientWidth + 1) return;
     var lr=list.getBoundingClientRect(), tr=t.getBoundingClientRect();
     var left=list.scrollLeft + (tr.left - lr.left) - (lr.width - tr.width) / 2;
-    var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    list.scrollTo({left:Math.max(0,left), behavior: still ? 'auto' : 'smooth'}); }
+    list.scrollTo({left:Math.max(0,left), behavior:'smooth'}); }
   tabs.forEach(function(t,i){ t.addEventListener('click',function(){ pick(t,false); });
     t.addEventListener('keydown',function(e){ var n=null;
       if(e.key==='ArrowRight') n=tabs[(i+1)%tabs.length]; else if(e.key==='ArrowLeft') n=tabs[(i-1+tabs.length)%tabs.length];
@@ -676,11 +672,11 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
   shots.forEach(function(s){ io.observe(s); }); })();
 (function(){ var sec=document.getElementById('closeup'); if(!sec) return;
   var shots=[].slice.call(sec.querySelectorAll('.pbi-shot')); if(shots.length<2) return;
-  var wide=window.matchMedia('(min-width:961px)'), still=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var wide=window.matchMedia('(min-width:961px)');
   var GAP=220, MIN=300, TICK=100, HOLD=3, EVERY=2;
   var at=0, dir0=0, mode='none', acc=0, steps=0, idx=-1, last=-1e9;
   function cy(k){ var r=shots[k].getBoundingClientRect(); return window.scrollY + r.top + r.height/2 - window.innerHeight/2; }
-  function go(k){ idx=k; last=performance.now(); window.scrollTo({top:cy(k), behavior: still.matches ? 'auto' : 'smooth'}); }
+  function go(k){ idx=k; last=performance.now(); window.scrollTo({top:cy(k), behavior:'smooth'}); }
   function pick(dir){ var y=window.scrollY, i;
     if(dir > 0){ for(i=0;i<shots.length;i++){ if(cy(i) > y+4) break; } }
     else { for(i=shots.length-1;i>=0;i--){ if(cy(i) < y-4) break; } }
@@ -768,15 +764,14 @@ a.pbi-wall:focus-visible{outline:2px solid var(--line-2); outline-offset:4px; bo
   function upd(){ ticking=false; var on=window.scrollY > window.innerHeight; b.classList.toggle('is-on', on); if(on) b.removeAttribute('tabindex'); else b.tabIndex=-1; }
   window.addEventListener('scroll', function(){ if(!ticking){ ticking=true; requestAnimationFrame(upd); } }, {passive:true}); upd();
   b.addEventListener('click', function(e){ e.preventDefault();
-    var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({top:0, behavior: still ? 'auto' : 'smooth'});
+    window.scrollTo({top:0, behavior:'smooth'});
     if(e.detail===0){ var w=document.querySelector('.wm'); if(w) w.focus({preventScroll:true}); } }); })();
 </script>
 <script type="importmap">{ "imports": { "three": "../js/three/three.module.min.js" } }</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from '../js/three/RoomEnvironment.js';
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+const still = { matches: false, addEventListener() {} };
 const wide = matchMedia('(min-width: 900px)');
 let renderer = null;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { renderer = null; }
@@ -1071,7 +1066,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from '../js/three/RoomEnvironment.js';
 import { SVGLoader } from '../js/three/SVGLoader.js';
 import { mergeVertices } from '../js/three/BufferGeometryUtils.js';
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+const still = { matches: false, addEventListener() {} };
 const wide = matchMedia('(min-width: 900px)');
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
