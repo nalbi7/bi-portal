@@ -1,0 +1,29 @@
+# BI Portal — Power BI 보고서 예시
+
+> 실제로 작업한 Power BI 보고서를 숫자와 이름만 바꿔 직접 열어 눌러 볼 수 있게 한 사이트입니다. (주)퀄리소프트가 운영하며 Power BI · Microsoft Fabric 구축 상담을 합니다.
+
+- 운영: (주)퀄리소프트 (Qualisoft Co., Ltd.), 서울시 영등포구 선유로3길 10 하우스디비즈 906호
+- 전화: 02-6925-1279 (+82-2-6925-1279)
+- 메일: yushin@qualisoft.co.kr
+
+## 페이지
+
+- [BI Portal 첫 화면](https://www.biportal.kr/): 예시 보고서(제조사의 생산현황 · 달성률 · 불량현황, 리테일 브랜드의 동반 구매, 의료 기업의 영업 기회)를 웹에서 바로 열어 볼 수 있습니다. 한 화면을 나눠 보는 설명, 같은 데이터를 다시 그린 전후 비교, 휴대폰 · Teams에서 보기, 보고서 아래의 Microsoft Fabric 데이터 구성을 다룹니다.
+- [데모 신청](https://www.biportal.kr/demo/): Power BI 데모와 구축 상담을 신청하는 양식입니다. 담당자가 확인한 뒤 연락합니다.
+- [개인정보처리방침](https://www.biportal.kr/privacy/)
+- [이용약관](https://www.biportal.kr/terms/)
+
+## 다른 언어
+
+- English: https://www.biportal.kr/en/ (demo: https://www.biportal.kr/en/demo/)
+- 日本語: https://www.biportal.kr/ja/ (demo: https://www.biportal.kr/ja/demo/)
+- 简体中文: https://www.biportal.kr/zh-hans/ (demo: https://www.biportal.kr/zh-hans/demo/)
+
+## 알아 둘 점
+
+- 예시 보고서의 숫자와 이름은 임의로 바꾼 값이며 실제 고객 데이터가 아닙니다.
+- 보고서 화면은 한국어입니다. 사이트 안내 글은 한국어 · 영어 · 일본어 · 중국어로 제공합니다.
+
+## English summary
+
+BI Portal lets you open and click through Power BI reports from real projects, with only numbers and names changed. It is run by Qualisoft Co., Ltd. (Seoul, Korea), which offers Power BI and Microsoft Fabric implementation consulting. Request a demo at https://www.biportal.kr/en/demo/.
