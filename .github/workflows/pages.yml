@@ -1,0 +1,33 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill CRM secret in demo pages
+        env:
+          CRM_TOKEN_SECRET: ${{ secrets.CRM_TOKEN_SECRET }}
+        run: |
+          test -n "$CRM_TOKEN_SECRET" || { echo "::error::Secret CRM_TOKEN_SECRET is not set"; exit 1; }
+          grep -rl --include=index.html __CRM_TOKEN_SECRET__ . | xargs perl -pi -e 's/__CRM_TOKEN_SECRET__/$ENV{CRM_TOKEN_SECRET}/g'
+          ! grep -rl --include=index.html __CRM_TOKEN_SECRET__ .
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4

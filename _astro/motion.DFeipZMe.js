@@ -1,0 +1,1 @@
+var e=`not all`;export{e as t};

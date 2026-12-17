@@ -32,4 +32,36 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://www.biportal.kr/zh-hans/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.biportal.kr/"/>
   </url>
+  <url>
+    <loc>https://www.biportal.kr/demo/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.biportal.kr/demo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.biportal.kr/en/demo/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.biportal.kr/ja/demo/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://www.biportal.kr/zh-hans/demo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.biportal.kr/en/demo/"/>
+  </url>
+  <url>
+    <loc>https://www.biportal.kr/en/demo/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.biportal.kr/demo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.biportal.kr/en/demo/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.biportal.kr/ja/demo/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://www.biportal.kr/zh-hans/demo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.biportal.kr/en/demo/"/>
+  </url>
+  <url>
+    <loc>https://www.biportal.kr/ja/demo/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.biportal.kr/demo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.biportal.kr/en/demo/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.biportal.kr/ja/demo/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://www.biportal.kr/zh-hans/demo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.biportal.kr/en/demo/"/>
+  </url>
+  <url>
+    <loc>https://www.biportal.kr/zh-hans/demo/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.biportal.kr/demo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.biportal.kr/en/demo/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.biportal.kr/ja/demo/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://www.biportal.kr/zh-hans/demo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.biportal.kr/en/demo/"/>
+  </url>
 </urlset>
